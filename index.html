@@ -619,37 +619,10 @@ body[data-page="map"] .left-panel{display:none}body[data-page="map"] .right-pane
                 </p>
             </div>
 
-            <!-- DEEPSEEK KEY CHÍNH HÃNG -->
-            <div class="key-group" style="border-color:#bfdbfe;background:#eff6ff;">
-                <div class="key-group-title">
-                    <span>🐋 2. AI 2</span>
-                    <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener" style="color:#0369a1;font-size:11px;">Mở trang AI 2 ↗</a>
-                </div>
-                <div class="key-row">
-                    <input id="key-deepseek" type="password" class="form-control" autocomplete="off" placeholder="Dán khóa AI 2 của bạn..." />
-                    <button class="btn-secondary" onclick="testProviderKey('deepseek')">Kiểm tra</button>
-                </div>
-                <div id="status-deepseek" class="test-status"></div>
-                <div style="font-size:11px;color:#475569;margin-top:5px;">Khóa được lưu trên máy này. Không chia sẻ cho người khác.</div>
-            </div>
-
-            <!-- GROQ KEY -->
-            <div class="key-group">
-                <div class="key-group-title">
-                    <span>⚡ 3. AI 3</span>
-                    <a href="https://console.groq.com/keys" target="_blank" style="color:#059669; font-size:11px;">Mở trang AI 3 ↗</a>
-                </div>
-                <div class="key-row">
-                    <input id="key-groq" type="password" class="form-control" placeholder="gsk_..." />
-                    <button class="btn-secondary" onclick="testProviderKey('groq')">Kiểm tra</button>
-                </div>
-                <div id="status-groq" class="test-status"></div>
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:12px;">
-                <button class="btn-secondary" onclick="toggleApiModal()">Đóng</button>
-                <button class="btn-primary" onclick="saveAllKeys()">💾 Lưu toàn bộ cấu hình</button>
-            </div>
+            <div class="key-group"><div class="key-group-title">🐋 AI 2 — DeepSeek</div><button class="btn-secondary" onclick="testProviderKey('deepseek')">Kiểm tra kết nối</button><div id="status-deepseek" class="test-status"></div></div>
+            <div class="key-group"><div class="key-group-title">⚡ AI 3 — Groq</div><button class="btn-secondary" onclick="testProviderKey('groq')">Kiểm tra kết nối</button><div id="status-groq" class="test-status"></div></div>
+            <p style="font-size:12px">AI 2 và AI 3 kết nối qua máy chủ. Không cần nhập khóa. Có giới hạn sử dụng chung.</p>
+            <button class="btn-primary" onclick="toggleApiModal()">Đóng</button>
         </div>
     </div>
 
@@ -1071,16 +1044,9 @@ body[data-page="map"] .left-panel{display:none}body[data-page="map"] .right-pane
         // ============================================================================
         // 3. QUẢN LÝ ĐA API KEY & CỔNG TRÍ TUỆ NHÂN TẠO (MULTI-AI HUB)
         // ============================================================================
+        const AI_BACKEND = "https://viettravel-ai.vinhtruong2k005.workers.dev";
         function loadSavedKeys() {
-            const providers = ["deepseek", "groq"];
-            providers.forEach(p => {
-                const saved = localStorage.getItem(`vt_key_${p}`) || "";
-                const input = document.getElementById(`key-${p}`);
-                if (input) input.value = saved;
-            });
-            const savedProvider = localStorage.getItem("vt_active_provider") || "free_gpt";
-            const allowedProviders = ["free_gpt", "deepseek", "groq", "offline"];
-            syncAiSelector(allowedProviders.includes(savedProvider) ? savedProvider : "free_gpt");
+            try { syncAiSelector(localStorage.getItem("vt_active_provider") || "free_gpt"); } catch (_) { syncAiSelector("free_gpt"); }
         }
 
         function syncAiSelector(val) {
@@ -1094,21 +1060,6 @@ body[data-page="map"] .left-panel{display:none}body[data-page="map"] .right-pane
 
         function toggleApiModal() {
             document.getElementById("api-modal").classList.toggle("show");
-        }
-
-        function saveAllKeys() {
-            const providers = ["deepseek", "groq"];
-            try {
-                providers.forEach(p => {
-                    const input = document.getElementById(`key-${p}`);
-                    const val = input ? input.value.trim() : "";
-                    localStorage.setItem(`vt_key_${p}`, val);
-                });
-                toggleApiModal();
-                appendChatMessage("bot", "✅ ✅ Đã lưu cấu hình trên trình duyệt này. Hãy bấm “Kiểm tra” trước khi sử dụng.", "Hệ thống");
-            } catch (err) {
-                alert("Không thể lưu cấu hình trong trình duyệt. Hãy kiểm tra chế độ riêng tư hoặc quyền lưu dữ liệu.");
-            }
         }
 
         // Giới hạn thời gian chờ: tránh giao diện bị treo khi model miễn phí quá tải.
@@ -1131,24 +1082,10 @@ body[data-page="map"] .left-panel{display:none}body[data-page="map"] .right-pane
         }
 
         async function testProviderKey(provider) {
-            const statusEl = document.getElementById(`status-${provider}`);
-            const key = document.getElementById(`key-${provider}`).value.trim();
-            if (!key) {
-                statusEl.style.color = "#e11d48";
-                statusEl.textContent = "⚠️ Vui lòng dán API Key vào ô trước khi kiểm tra.";
-                return;
-            }
-            statusEl.style.color = "#0284c7";
-            statusEl.textContent = "⏳ Đang kiểm tra... Vui lòng chờ tối đa khoảng 20–45 giây.";
-            localStorage.setItem(`vt_key_${provider}`, key);
-            try {
-                const reply = await callUnifiedAI("Hãy trả lời ngắn gọn đúng 1 câu: Kết nối thành công!", provider);
-                statusEl.style.color = "#059669";
-                statusEl.textContent = `✅ Thành công! Phản hồi: "${reply.substring(0, 60)}..."`;
-            } catch (err) {
-                statusEl.style.color = "#e11d48";
-                statusEl.textContent = `❌ Lỗi: ${err.message}`;
-            }
+            const el = document.getElementById(`status-${provider}`);
+            el.textContent = "Đang kiểm tra...";
+            try { await callUnifiedAI("Trả lời ngắn: Kết nối thành công!", provider); el.textContent = "✅ Kết nối thành công"; }
+            catch(e) { el.textContent = "❌ " + e.message; }
         }
 
         // Chỉ sử dụng nhà cung cấp được chọn, không âm thầm dùng API đã ẩn.
@@ -1186,57 +1123,12 @@ body[data-page="map"] .left-panel{display:none}body[data-page="map"] .right-pane
                 return data.choices?.[0]?.message?.content || "Không nhận được phản hồi.";
             }
 
-            // 2. Groq Cloud (GPT-OSS 120B - model thay thế hiện hành)
-            if (provider === "groq") {
-                const key = localStorage.getItem("vt_key_groq") || document.getElementById("key-groq").value.trim();
-                if (!key) throw new Error("Chưa nhập khóa AI 3 trong mục Lời chào.");
-                const res = await fetchAI("https://api.groq.com/openai/v1/chat/completions", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${key}`
-                    },
-                    body: JSON.stringify({
-                        model: "openai/gpt-oss-120b",
-                        messages: [
-                            { role: "system", content: systemPrompt },
-                            { role: "user", content: promptText }
-                        ],
-                        temperature: 0.6
-                    })
-                });
-                const data = await res.json();
-                if (!res.ok) throw new Error(data.error?.message || "Lỗi Groq API");
-                return data.choices[0].message.content;
-            }
-
-            // 3. DeepSeek API chính thức - DeepSeek Flash (không bật thinking để chat nhanh)
-            if (provider === "deepseek") {
-                const key = (document.getElementById("key-deepseek")?.value.trim() || localStorage.getItem("vt_key_deepseek") || "");
-                if (!key) throw new Error("Chưa nhập khóa AI 2. Vào Lời chào để thêm khóa.");
-                const isTest = promptText.includes("Kết nối thành công!");
-                const res = await fetchAI("https://api.deepseek.com/chat/completions", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": `Bearer ${key}`
-                    },
-                    body: JSON.stringify({
-                        model: "deepseek-flash",
-                        thinking: { type: "disabled" },
-                        messages: [
-                            { role: "system", content: systemPrompt + " Trả lời ngắn, rõ, không lan man." },
-                            { role: "user", content: promptText }
-                        ],
-                        stream: false,
-                        max_tokens: isTest ? 32 : 450
-                    })
-                }, isTest ? 20000 : 45000);
-                const data = await res.json().catch(() => ({}));
-                if (!res.ok) throw new Error(data.error?.message || `DeepSeek HTTP ${res.status}`);
-                const answer = data.choices?.[0]?.message?.content;
-                if (!answer) throw new Error("DeepSeek không trả về nội dung. Vui lòng thử lại.");
-                return answer;
+            if (provider === "groq" || provider === "deepseek") {
+                if (AI_BACKEND.includes("YOUR-WORKER")) throw new Error("Quản trị viên chưa cấu hình máy chủ AI.");
+                const res = await fetchAI(AI_BACKEND + "/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({provider,prompt:promptText})});
+                const data = await res.json().catch(()=>({}));
+                if (!res.ok || !data.answer) throw new Error(data.error || "Máy chủ AI chưa phản hồi.");
+                return data.answer;
             }
 
             // 3. Google Gemini API
