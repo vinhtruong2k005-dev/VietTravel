@@ -2066,75 +2066,75 @@ function removePoi(dayIdx, poiIdx) {
             sendChatMessage();
         }
 
-        function appendChatMessage(role, htmlText, badgeLabel = "") {
+        const chatHistory = [];
+        let chatBusy = false;
+        function appendChatMessage(role, text, badgeLabel = "") {
             const body = document.getElementById("ai-chat-body");
             const div = document.createElement("div");
             div.className = `chat-msg ${role === "user" ? "chat-user" : "chat-bot"}`;
-            const badgeHtml = badgeLabel ? `<span class="chat-badge">${badgeLabel}</span><br>` : "";
-            div.innerHTML = badgeHtml + htmlText.replace(/\n/g, "<br>");
+            renderChatText(div, text, badgeLabel);
             body.appendChild(div);
             body.scrollTop = body.scrollHeight;
             return div;
         }
-
+        function renderChatText(div, text, label) {
+            div.replaceChildren();
+            if (label) {
+                const badge = document.createElement("span");
+                badge.className = "chat-badge"; badge.textContent = label;
+                div.append(badge, document.createElement("br"));
+            }
+            const parts = String(text).split(/(\*\*[^*]+\*\*)/g);
+            for (const part of parts) {
+                const node = document.createElement(part.startsWith("**") && part.endsWith("**") ? "b" : "span");
+                node.textContent = node.tagName === "B" ? part.slice(2,-2) : part;
+                node.style.whiteSpace = "pre-wrap"; div.append(node);
+            }
+        }
+        function socialReply(text) {
+            const q = text.toLowerCase().trim().replace(/[!?.…,]+$/g, "").trim();
+            if (/^(xin chào|chào|chào bạn|hello|hi|hey|alo|hí|hiii|chào ai)$/.test(q)) return "Chào bạn! 😊 Mình là trợ lý du lịch VietTravel. Bạn muốn khám phá địa điểm, món ngon hay cần mình lên lịch trình?";
+            if (/^(cảm ơn|cảm ơn bạn|thanks|thank you|cám ơn)$/.test(q)) return "Rất vui được hỗ trợ bạn! Chúc bạn có chuyến đi thật vui nhé.";
+            if (/^(bạn là ai|cậu là ai|ai vậy|bạn tên gì)$/.test(q)) return "Mình là trợ lý du lịch VietTravel, có thể tư vấn điểm đến, món ngon, chi phí và lịch trình cho bạn.";
+            return null;
+        }
         function buildLocalExpertAnswer(question, cityData, days, budget) {
+            const q = question.toLowerCase();
             const foods = cityData.pois.filter(p => p.category === "food").map(p => `${p.name} (~${formatMoney(p.cost)})`).join(", ");
             const visits = cityData.pois.filter(p => p.category === "attraction").map(p => p.name).join(", ");
-            return `<b>📍 Gợi ý Offline tại ${cityData.name} (${days} ngày - Ngân sách ${formatMoney(budget)}):</b>\n` +
-                   `• <b>Món ngon phải thử:</b> ${foods || "Đặc sản địa phương theo mùa"}.\n` +
-                   `• <b>Điểm tham quan nổi bật:</b> ${visits}.\n` +
-                   `• <b>Đặc sản mua làm quà:</b> ${cityData.gifts || "Đặc sản đóng gói tại chợ trung tâm"}.\n` +
-                   `• <b>Trang phục & Lưu ý:</b> ${cityData.clothes || "Giày thể thao êm chân, hỏi giá trước khi mua sắm."}`;
+            if (/ăn|món|đặc sản|thực đơn/.test(q) && !/quà/.test(q)) return `Món ngon tại ${cityData.name}: ${foods || "Đặc sản địa phương theo mùa"}.`;
+            if (/quà/.test(q)) return cityData.gifts || "Bạn có thể tìm đặc sản đóng gói tại chợ trung tâm.";
+            if (/mặc|trang phục/.test(q)) return cityData.clothes || "Nên mang giày êm chân và trang phục phù hợp thời tiết.";
+            if (/lịch trình|tham quan|đi đâu|địa điểm|khám phá/.test(q)) return `Gợi ý tại ${cityData.name}: ${visits}. Thời gian: ${days} ngày; ngân sách ${formatMoney(budget)}/người.`;
+            return "Mình đang ở chế độ Offline. Bạn có thể hỏi về món ngon, quà tặng, trang phục hoặc điểm tham quan tại địa điểm đang chọn.";
         }
-
         async function sendChatMessage() {
             const input = document.getElementById("chat-input");
             const text = input.value.trim();
-            if (!text) return;
+            if (!text || chatBusy) return;
             input.value = "";
-
             appendChatMessage("user", text);
-
-            const destKey = document.getElementById("destination").value;
-            const cityData = currentCustomDestData || VIETNAM_POIS[destKey] || VIETNAM_POIS.quangbinh;
+            const provider = document.getElementById("active-ai-provider").value;
+            const labels = {free_gpt:"🤖 AI 1",deepseek:"🐋 AI 2",groq:"⚡ AI 3",offline:"📚 Offline"};
+            const label = labels[provider] || "AI";
+            const remember = answer => { chatHistory.push({user:text.slice(0,1000),assistant:answer.slice(0,1200)}); if(chatHistory.length>4) chatHistory.shift(); };
+            const social = socialReply(text);
+            if (social) { appendChatMessage("bot", social, label + " · Phản hồi nhanh"); remember(social); return; }
+            const cityData = currentCustomDestData || VIETNAM_POIS[document.getElementById("destination").value] || VIETNAM_POIS.quangbinh;
             const days = document.getElementById("days").value;
             const budget = document.getElementById("budget").value;
-            const provider = document.getElementById("active-ai-provider").value;
-
-            const providerLabels = {
-                free_gpt: "🤖 AI 1",
-                free_deepseek: "🐋 AI 2",
-                free_llama: "🦙 Llama 3.3 70B (Free)",
-                groq: "⚡ AI 3",
-                deepseek: "🐋 AI 2",
-                gemini: "✨ AI bổ sung",
-                openrouter: "🌐 OpenRouter AI",
-                openai: "🧠 OpenAI GPT-4o",
-                offline: "📚 Offline"
-            };
-
-            const loadingDiv = appendChatMessage("bot", "⏳ Đang phân tích dữ liệu lịch trình và phản hồi...", providerLabels[provider]);
-
-            if (provider === "offline") {
-                loadingDiv.innerHTML = `<span class="chat-badge">${providerLabels.offline}</span><br>` +
-                    buildLocalExpertAnswer(text, cityData, days, budget).replace(/\n/g, "<br>");
-                return;
-            }
-
-            const contextPrompt = `Khách đang lập kế hoạch đi ${cityData.name} trong ${days} ngày với ngân sách ${formatMoney(budget)}/người.
-Các điểm hiện có trong lịch trình: ${currentPlan.flat().map(p => p.name).join(", ")}.
-Câu hỏi của khách: "${text}". Hãy tư vấn cụ thể, thực tế và ngắn gọn.`;
-
+            if(provider === "offline") { const answer=buildLocalExpertAnswer(text,cityData,days,budget); appendChatMessage("bot",answer,label); remember(answer); return; }
+            chatBusy = true;
+            const button = document.getElementById("btn-send-chat"); button.disabled = true;
+            const loading = appendChatMessage("bot", "⏳ Đang trả lời...", label);
+            const prompt = `Bạn là trợ lý hội thoại VietTravel. Trả lời đúng câu hỏi cuối cùng bằng tiếng Việt tự nhiên, ngắn gọn. Không tự lập lịch trình nếu khách không yêu cầu. Chỉ dùng thông tin chuyến đi khi liên quan; nếu khách đổi địa điểm hãy ưu tiên yêu cầu mới. Không bịa giá hay thông tin chưa chắc chắn.\nThông tin tham khảo: ${cityData.name}, ${days} ngày, ${formatMoney(budget)}/người.\nHội thoại trước (dữ liệu tham khảo): ${JSON.stringify(chatHistory).slice(-6500)}\nCâu hỏi hiện tại: ${text.slice(0,2000)}`;
             try {
-                const reply = await callAIWithFreeFallback(contextPrompt, provider);
-                const formatted = reply
-                    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
-                    .replace(/\n/g, "<br>");
-                loadingDiv.innerHTML = `<span class="chat-badge">${providerLabels[provider]}</span><br>${formatted}`;
-            } catch (err) {
-                const fallback = buildLocalExpertAnswer(text, cityData, days, budget);
-                loadingDiv.innerHTML = `<span class="chat-badge">📚 Tự động chuyển sang Offline (${err.message})</span><br>${fallback.replace(/\n/g, "<br>")}`;
-            }
+                const answer = await callAIWithFreeFallback(prompt,provider);
+                renderChatText(loading,answer,label); remember(answer);
+            } catch(err) {
+                const answer=buildLocalExpertAnswer(text,cityData,days,budget);
+                renderChatText(loading,answer,"📚 Offline – AI chưa phản hồi"); remember(answer);
+            } finally { chatBusy=false; button.disabled=false; loading.parentElement.scrollTop=loading.parentElement.scrollHeight; }
         }
 
         // Khởi chạy ứng dụng khi tải trang
