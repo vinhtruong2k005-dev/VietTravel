@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VietTravel Multi-AI - Hệ thống Lập Kế Hoạch Du Lịch Đa Trí Tuệ Nhân Tạo</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: #f8fafc; color: #1e293b; height: 100vh;
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        /* Header */
+        .header {
+            background: #ffffff; border-bottom: 1px solid #e2e8f0;
+            padding: 10px 20px; display: flex; align-items: center;
+            justify-content: space-between; box-shadow: 0 1px 3px rgba(0,0,0,0.05); z-index: 20;
+        }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand-icon {
+            background: linear-gradient(135deg, #059669, #0284c7); color: white; width: 42px; height: 42px;
+            border-radius: 12px; display: flex; align-items: center; justify-content: center;
+            font-size: 20px; box-shadow: 0 2px 6px rgba(5,150,105,0.3);
+        }
+        .brand-title { font-size: 18px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+        .badge-green {
+            background: #d1fae5; color: #065f46; font-size: 11px;
+            padding: 2px 10px; border-radius: 999px; font-weight: 600;
+        }
+        .brand-sub { font-size: 12px; color: #64748b; margin-top: 2px; }
+        .header-actions { display: flex; align-items: center; gap: 8px; }
+        .ai-Selector-top {
+            background: #f0fdf4; border: 1px solid #86efac; color: #065f46;
+            padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; outline: none; cursor: pointer;
+        }
+        .btn-secondary {
+            background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155;
+            padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 600;
+            cursor: pointer; transition: 0.15s;
+        }
+        .btn-secondary:hover { background: #e2e8f0; }
+        .btn-pdf {
+            background: #eff6ff; border: 1px solid #bfdbfe; color: #1d4ed8;
+            padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+            cursor: pointer; transition: 0.15s;
+        }
+        .btn-pdf:hover { background: #dbeafe; }
+
+        /* Main Split Layout */
+        .main-container { flex: 1; display: flex; overflow: hidden; }
+        .left-panel {
+            width: 600px; min-width: 390px; background: #ffffff;
+            border-right: 1px solid #e2e8f0; display: flex; flex-direction: column; height: 100%;
+        }
+        .right-panel { flex: 1; position: relative; height: 100%; background: #e2e8f0; overflow: hidden; }
+
+        /* Controls Form */
+        .control-box { padding: 12px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; }
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 8px; }
+        .control-box label { display: block; font-size: 11px; font-weight: 700; color: #475569; margin-bottom: 3px; }
+        .form-control {
+            width: 100%; padding: 6px 8px; font-size: 12.5px; border: 1px solid #cbd5e1;
+            border-radius: 7px; background: white; color: #0f172a; outline: none;
+        }
+        .form-control:focus { border-color: #059669; box-shadow: 0 0 0 2px rgba(5,150,105,0.15); }
+        .tag-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+        .tags-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+        .tag-btn {
+            font-size: 11.5px; padding: 4px 10px; border-radius: 999px;
+            border: 1px solid #cbd5e1; background: white; color: #475569;
+            cursor: pointer; font-weight: 600; transition: 0.15s;
+        }
+        .tag-btn.active { background: #059669; color: white; border-color: #059669; }
+        .btn-primary {
+            background: #059669; color: white; border: none; padding: 7px 14px;
+            border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 2px 5px rgba(5,150,105,0.25); transition: 0.15s;
+        }
+        .btn-primary:hover { background: #047857; }
+        .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+        /* Stats Bar */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+            padding: 8px 16px; background: white; border-bottom: 1px solid #e2e8f0; text-align: center;
+        }
+        .stat-item { background: #f8fafc; padding: 6px 4px; border-radius: 8px; border: 1px solid #f1f5f9; }
+        .stat-label { font-size: 10.5px; color: #64748b; display: block; }
+        .stat-val { font-size: 13px; font-weight: 700; margin-top: 2px; display: block; }
+
+        /* Logistics Box */
+        .logistics-box {
+            background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px;
+            padding: 10px 12px; margin-bottom: 14px; font-size: 12px; color: #166534;
+            display: flex; flex-direction: column; gap: 4px;
+        }
+        .logistics-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+        /* Itinerary Timeline */
+        .itinerary-list { flex: 1; overflow-y: auto; padding: 14px 16px; }
+        .day-card {
+            background: white; border: 1px solid #e2e8f0; border-radius: 12px;
+            margin-bottom: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+        }
+        .day-header {
+            padding: 9px 14px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .day-title { font-size: 13.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+        .day-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+        .day-meta { font-size: 11.5px; color: #475569; font-weight: 600; }
+        .day-body { padding: 10px; display: flex; flex-direction: column; gap: 9px; }
+
+        .poi-card {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+            padding: 11px; display: flex; gap: 11px; align-items: flex-start;
+            cursor: grab; transition: all 0.15s ease; position: relative;
+        }
+        .poi-card:hover { background: #f0fdf4; border-color: #a7f3d0; transform: translateY(-1px); }
+        .poi-card.dragging { opacity: 0.4; border: 2px dashed #059669; }
+        .poi-num {
+            width: 26px; height: 26px; border-radius: 50%; color: white;
+            font-weight: 700; font-size: 12px; display: flex; align-items: center;
+            justify-content: center; flex-shrink: 0; margin-top: 2px;
+        }
+        .poi-info { flex: 1; min-width: 0; }
+        .poi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .poi-name { font-size: 13.5px; font-weight: 700; color: #0f172a; }
+        .poi-time { font-size: 11.5px; font-weight: 700; color: #334155; flex-shrink: 0; }
+        .poi-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0; font-size: 11px; }
+        .badge { padding: 2px 7px; border-radius: 4px; font-weight: 600; font-size: 10px; }
+        .badge-food { background: #ffedd5; color: #9a3412; }
+        .badge-cafe { background: #fef3c7; color: #92400e; }
+        .badge-visit { background: #d1fae5; color: #065f46; }
+        .badge-in { background: #e0f2fe; color: #075985; }
+        .badge-out { background: #dcfce7; color: #166534; }
+        .poi-desc { font-size: 12px; color: #334155; line-height: 1.4; }
+        .poi-tip {
+            margin-top: 5px; font-size: 11px; color: #0f766e; background: #f0fdfa;
+            border-left: 3px solid #14b8a6; padding: 4px 8px; border-radius: 0 4px 4px 0;
+        }
+        .rain-alert {
+            margin-top: 5px; background: #fffbeb; border: 1px solid #fde68a;
+            color: #92400e; padding: 4px 8px; border-radius: 6px; font-size: 11px;
+        }
+        .btn-remove-poi {
+            border: none; background: transparent; color: #94a3b8; cursor: pointer;
+            font-size: 13px; padding: 0 4px; font-weight: bold;
+        }
+        .btn-remove-poi:hover { color: #e11d48; }
+
+        /* Map Engine */
+        #map-viewport {
+            width: 100%; height: 100%; position: relative; overflow: hidden;
+            cursor: grab; user-select: none; background: #cbd5e1;
+        }
+        #map-viewport:active { cursor: grabbing; }
+        #tile-layer, #route-canvas, #marker-layer {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        }
+        #route-canvas { pointer-events: none; z-index: 5; }
+        #marker-layer { pointer-events: none; z-index: 10; }
+        .map-marker {
+            position: absolute; transform: translate(-50%, -50%);
+            width: 30px; height: 30px; border-radius: 50%; color: white;
+            font-weight: 700; font-size: 13px; display: flex; align-items: center;
+            justify-content: center; border: 2.5px solid white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.4); cursor: pointer;
+            pointer-events: auto; transition: transform 0.15s;
+        }
+        .map-marker:hover { transform: translate(-50%, -50%) scale(1.2); z-index: 30; }
+        .map-popup {
+            position: absolute; transform: translate(-50%, -100%); margin-top: -22px;
+            background: white; padding: 10px 12px; border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.22); border: 1px solid #cbd5e1;
+            width: 260px; pointer-events: auto; z-index: 40; font-size: 12px;
+        }
+        .map-controls {
+            position: absolute; top: 15px; left: 15px; z-index: 25;
+            display: flex; flex-direction: column; gap: 6px;
+        }
+        .map-btn {
+            width: 36px; height: 36px; background: white; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 18px; font-weight: 700; cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: center;
+        }
+        .map-btn:hover { background: #f1f5f9; }
+        .map-location-btn { font-size: 12px; width: auto; min-width: 36px; padding: 0 9px; white-space: nowrap; }
+        .user-location-marker {
+            position: absolute; width: 20px; height: 20px; border-radius: 50%;
+            background: #2563eb; border: 3px solid #fff; transform: translate(-50%, -50%);
+            box-shadow: 0 0 0 8px rgba(37,99,235,.20), 0 2px 8px rgba(0,0,0,.35);
+            z-index: 35; pointer-events: none;
+        }
+        .location-status {
+            position: absolute; right: 14px; bottom: 14px; z-index: 26;
+            max-width: min(330px, calc(100% - 28px)); padding: 8px 11px;
+            border-radius: 9px; background: rgba(255,255,255,.95); color: #1e293b;
+            border: 1px solid #cbd5e1; box-shadow: 0 2px 8px rgba(0,0,0,.12);
+            font-size: 11px; line-height: 1.4; display: none;
+        }
+        .map-mode-switch {
+            position: absolute; top: 15px; right: 15px; z-index: 25;
+            background: white; padding: 5px; border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; gap: 5px;
+        }
+        .mode-btn {
+            padding: 6px 10px; font-size: 12px; font-weight: 600; border: none;
+            border-radius: 6px; cursor: pointer; background: transparent; color: #475569;
+        }
+        .mode-btn.active { background: #059669; color: white; }
+
+        /* Điều hướng đường bộ và chỉ dẫn từng bước */
+        .directions-panel{position:absolute;top:68px;left:15px;z-index:32;width:min(340px,calc(100% - 30px));max-height:calc(100% - 245px);display:none;flex-direction:column;background:rgba(255,255,255,.97);border:1px solid #dbe3ec;border-radius:13px;box-shadow:0 8px 28px rgba(15,23,42,.18);overflow:hidden;font-size:12px}
+        .directions-panel.show{display:flex}.directions-head{padding:11px 12px;background:#ecfdf5;border-bottom:1px solid #d1fae5;display:flex;justify-content:space-between;gap:8px;align-items:center}.directions-head strong{font-size:13px;color:#065f46}.directions-summary{padding:9px 12px;color:#334155;border-bottom:1px solid #e2e8f0;line-height:1.5}.directions-steps{overflow:auto;padding:6px 10px}.direction-step{padding:8px 3px;border-bottom:1px solid #eef2f7;display:flex;gap:9px;line-height:1.4}.direction-step:last-child{border-bottom:0}.direction-step b{color:#0f766e;min-width:42px}.direction-actions{display:flex;gap:6px;padding:9px 10px;border-top:1px solid #e2e8f0}.direction-actions button{flex:1;border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 8px;font-size:11px;font-weight:700;cursor:pointer}.direction-actions button.primary{background:#059669;color:#fff;border-color:#059669}.poi-directions-btn{border:1px solid #a7f3d0;background:#ecfdf5;color:#047857;border-radius:7px;padding:4px 7px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap}
+        /* MULTI-AI CHAT HUB WIDGET */
+        .ai-chat-widget {
+            position: absolute; bottom: 16px; left: 16px; z-index: 35;
+            width: 380px; background: white; border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.22); border: 1px solid #cbd5e1;
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+        .ai-chat-header {
+            background: linear-gradient(135deg, #0f172a, #1e293b); color: white; padding: 10px 12px;
+            font-size: 12.5px; font-weight: 700; display: flex; justify-content: space-between; align-items: center;
+        }
+        .chat-model-select {
+            background: #334155; color: #f8fafc; border: 1px solid #475569;
+            border-radius: 6px; padding: 3px 6px; font-size: 11px; font-weight: 600; outline: none; cursor: pointer;
+        }
+        .ai-chat-body {
+            height: 250px; overflow-y: auto; padding: 10px;
+            font-size: 12.5px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px;
+        }
+        .chat-msg { padding: 8px 11px; border-radius: 10px; line-height: 1.45; max-width: 92%; word-wrap: break-word; }
+        .chat-bot { background: white; border: 1px solid #e2e8f0; color: #1e293b; align-self: flex-start; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+        .chat-user { background: #059669; color: white; align-self: flex-end; }
+        .chat-badge {
+            display: inline-block; font-size: 10px; font-weight: 700;
+            padding: 1px 6px; border-radius: 4px; margin-bottom: 4px;
+            background: #e0f2fe; color: #0369a1;
+        }
+        .quick-chips {
+            display: flex; gap: 5px; overflow-x: auto; padding: 6px 10px;
+            background: #f1f5f9; border-top: 1px solid #e2e8f0; white-space: nowrap;
+        }
+        .quick-chips::-webkit-scrollbar { height: 3px; }
+        .chip-btn {
+            background: white; border: 1px solid #cbd5e1; color: #334155;
+            padding: 4px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; cursor: pointer;
+        }
+        .chip-btn:hover { background: #ecfdf5; border-color: #059669; color: #059669; }
+        .ai-chat-input { display: flex; border-top: 1px solid #e2e8f0; background: white; }
+        .ai-chat-input input {
+            flex: 1; border: none; padding: 10px 12px; font-size: 12.5px; outline: none;
+        }
+        .ai-chat-input button {
+            background: #059669; color: white; border: none; padding: 0 16px;
+            font-size: 12.5px; font-weight: 700; cursor: pointer;
+        }
+        .ai-chat-input button:hover { background: #047857; }
+
+        .map-legend {
+            position: absolute; bottom: 16px; right: 16px; z-index: 25;
+            background: rgba(255,255,255,0.95); padding: 12px; border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12); border: 1px solid #e2e8f0;
+            font-size: 12px; max-width: 260px;
+        }
+        .legend-row { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+
+        /* Modal Multi-AI Settings */
+        .modal-backdrop {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+            display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+        }
+        .modal-backdrop.show { display: flex; }
+        .modal-card {
+            background: white; border-radius: 16px; max-width: 520px; width: 100%;
+            padding: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.25); max-height: 90vh; overflow-y: auto;
+        }
+        .key-group {
+            background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+            padding: 10px 12px; margin-bottom: 10px;
+        }
+        .key-group-title { font-size: 12.5px; font-weight: 700; color: #0f172a; margin-bottom: 4px; display: flex; justify-content: space-between; }
+        .key-row { display: flex; gap: 6px; margin-top: 6px; }
+        .test-status { font-size: 11px; margin-top: 5px; font-weight: 600; }
+        .hidden { display: none !important; }
+
+        @media print {
+            body { height: auto; overflow: visible; background: white; }
+            .header-actions, .control-box, .right-panel, .btn-remove-poi { display: none !important; }
+            .main-container { display: block; overflow: visible; }
+            .left-panel { width: 100%; border: none; height: auto; }
+            .itinerary-list { overflow: visible; height: auto; }
+            .day-card { break-inside: avoid; margin-bottom: 20px; }
+        }
+        @media (max-width: 980px) {
+            .main-container { flex-direction: column; }
+            .left-panel { width: 100%; height: 55%; }
+            .right-panel { height: 45%; }
+            .ai-chat-widget { width: 310px; bottom: 10px; left: 10px; }
+        }
+
+        /* VietTravel visual refresh: bảng điều khiển trái */
+        .left-panel { width: min(760px, 57vw); min-width: 440px; background:#f7fafc; box-shadow: 7px 0 28px rgba(15,23,42,.055); z-index:2; }
+        .planner-heading { display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 18px;background:linear-gradient(125deg,#ecfdf5 0%,#f0f9ff 72%,#ffffff 100%);border-bottom:1px solid #dcefe7; }
+        .planner-eyebrow { font-size:10px;letter-spacing:1.7px;color:#059669;font-weight:800; }
+        .planner-heading h2 { font-size:23px;line-height:1.4;color:#0f172a;margin:3px 0 2px;letter-spacing:-.45px; }
+        .planner-heading p { font-size:13px;color:#64748b;line-height:1.5; }
+        .planner-heading-icon { display:grid;place-items:center;font-size:24px;width:48px;height:48px;flex-shrink:0;border-radius:15px;background:white;box-shadow:0 6px 18px rgba(5,150,105,.13); }
+        .control-box { background:#fff;padding:20px 22px 18px;border-bottom:1px solid #e5eaf1; }
+        .form-grid { grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;margin-bottom:17px; }
+        .form-grid > div { min-width:0; }
+        .control-box label { font-size:11.5px;color:#334155;margin-bottom:6px;letter-spacing:.1px; }
+        .form-control { min-height:39px;padding:9px 11px;font-size:12.5px;border:1px solid #dce4ef;border-radius:10px;background:#fbfdff;transition:border-color .2s,box-shadow .2s,background .2s; }
+        .form-control:focus { background:#fff;border-color:#10b981;box-shadow:0 0 0 3px rgba(16,185,129,.12); }
+        .tag-row { display:flex;flex-direction:column;align-items:stretch;gap:13px;border-top:1px dashed #e2e8f0;padding-top:13px; }
+        .tag-row .tags-wrap { gap:8px; }
+        .tag-btn { padding:7px 12px;border-radius:10px;font-size:11.5px; }
+        .tag-btn.active { background:#ecfdf5;color:#047857;border-color:#6ee7b7;box-shadow:inset 0 0 0 1px rgba(5,150,105,.08); }
+        .tag-row > div:last-child { display:grid!important;grid-template-columns:1fr 1fr;gap:9px!important; }
+        .tag-row .btn-secondary, .tag-row .btn-primary { min-height:41px;border-radius:10px;font-size:11.8px;line-height:1.35;padding:9px 11px; }
+        .tag-row .btn-primary {background:linear-gradient(120deg,#059669,#0d9488);box-shadow:0 5px 13px rgba(5,150,105,.19)}
+        .stats-bar { background:#f7fafc;padding:13px 14px;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr)); }
+        .stat-item {text-align:left;padding:11px 12px;border:1px solid #e2e8f0;background:#fff;border-radius:11px;box-shadow:0 2px 6px rgba(15,23,42,.025)}
+        .stat-label {font-size:10.5px;line-height:1.4}.stat-val{font-size:15px;margin-top:5px;letter-spacing:-.35px}
+        .itinerary-title {padding:12px 18px 9px;background:#f7fafc;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+        .itinerary-title span {font-weight:800;font-size:13px;color:#0f172a}.itinerary-title small{font-size:10px;color:#64748b}
+        .itinerary-list{padding:6px 14px 17px;background:#f7fafc;scrollbar-color:#cbd5e1 transparent;}
+        .day-card{border-radius:13px;border:1px solid #e0e7ef;box-shadow:0 4px 15px rgba(15,23,42,.045)}
+        .day-header{padding:12px 14px;background:linear-gradient(90deg,#f0fdf4,#f8fafc)}
+        .day-body{padding:12px;gap:10px}.poi-card{border-radius:11px;background:#fff;padding:12px;border-color:#e8eef5;box-shadow:0 2px 5px rgba(15,23,42,.025)}
+        .key-group-title{gap:10px;align-items:flex-start}.key-group-title a{flex-shrink:0}
+        @media(max-width:980px){.left-panel{width:100%;min-width:0;height:55%}.planner-heading{padding:12px 16px}.planner-heading h2{font-size:17px}}
+        @media(max-width:480px){.form-grid{grid-template-columns:1fr}.stats-bar{grid-template-columns:1fr 1fr}.planner-heading-icon{display:none}.tag-row > div:last-child{grid-template-columns:1fr}}
+
+
+        /* Sửa phần lịch trình bị khuất: bộ lọc có vùng cuộn riêng, lịch trình luôn có chỗ hiển thị */
+        .left-panel { min-height:0; overflow:hidden; }
+        .planner-heading { flex-shrink:0; padding-top:11px; padding-bottom:10px; }
+        .control-box { flex:0 1 auto; min-height:0; max-height: min(48vh, 440px); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#a7f3d0 transparent; }
+        .stats-bar { flex-shrink:0; padding:7px 12px; gap:6px; }
+        .stat-item { padding:7px 10px; }
+        .stat-label { font-size:10px; }
+        .stat-val { font-size:13px; margin-top:2px; }
+        .itinerary-title { flex-shrink:0; padding:10px 14px; background:#e8f8ef; border-top:1px solid #c9ecda; border-bottom:1px solid #c9ecda; }
+        .itinerary-title span { color:#065f46; font-size:14px; }
+        .itinerary-list { flex:1 1 auto; min-height:130px; overflow-y:auto; }
+        @media(max-height:750px) { .control-box { max-height:42vh; } }
+        @media(max-width:980px) { .control-box {max-height:34vh;} .itinerary-list{min-height:110px;} .planner-heading h2{font-size:20px;} }
+    
+/* V3 responsive navigation */
+.page-nav{display:flex;gap:8px;padding:8px 16px;background:white;border-bottom:1px solid #e2e8f0;flex-shrink:0;z-index:21}
+.page-nav button{flex:1;max-width:220px;min-height:40px;border:1px solid #dce4ef;border-radius:9px;background:#f8fafc;color:#334155;font-weight:700;cursor:pointer}
+.page-nav button.active{background:#ecfdf5;color:#047857;border-color:#6ee7b7}
+body[data-page="plan"] .itinerary-title,body[data-page="plan"] .itinerary-list{display:none}
+body[data-page="plan"] .control-box{max-height:none;overflow:visible}
+body[data-page="plan"] .left-panel{overflow:auto}
+body[data-page="itinerary"] .right-panel,body[data-page="itinerary"] .planner-heading,body[data-page="itinerary"] .control-box{display:none}
+body[data-page="itinerary"] .left-panel{width:100%;min-width:0;height:100%;border:0}
+body[data-page="itinerary"] .itinerary-list{padding:20px max(16px,calc((100% - 1100px)/2));}
+body[data-page="itinerary"] .poi-name{font-size:16px}body[data-page="itinerary"] .poi-desc{font-size:14px;line-height:1.6}
+body[data-page="itinerary"] .day-title{font-size:16px}body[data-page="itinerary"] .poi-time{font-size:13px}
+body[data-page="map"] .left-panel{display:none}body[data-page="map"] .right-panel{width:100%;height:100%}
+.reorder{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.reorder button{min-height:36px;padding:6px 12px}
+#map-viewport{touch-action:none}
+@media screen and (max-width:980px){
+ body{height:100vh;height:100dvh}.header{flex-wrap:wrap;padding:8px 12px;gap:8px}.header-actions{flex-wrap:wrap;gap:5px}.brand-title{font-size:15px}.brand-sub{font-size:11px}.brand-icon{width:34px;height:34px}.page-nav{padding:6px 8px;gap:5px}.page-nav button{max-width:none;min-height:44px;font-size:12px}.main-container{min-height:0}.left-panel{width:100%;min-width:0;height:100%}body[data-page="plan"] .right-panel{display:none}.control-box{padding:14px}.form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.form-control,#chat-input{font-size:16px;min-height:44px}.tag-btn,.btn-primary,.btn-secondary,.btn-pdf{min-height:44px}.stats-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-val{overflow-wrap:anywhere}.poi-top,.day-header{flex-wrap:wrap}.poi-top>div{flex-wrap:wrap}.poi-card{gap:8px}.poi-directions-btn,.btn-remove-poi,.reorder button{min-height:44px;min-width:44px}.ai-chat-widget{width:min(340px,calc(100% - 20px));left:10px;bottom:10px;max-height:55%;overflow:auto}.map-legend{display:none}.map-mode-switch{max-width:calc(100% - 16px);flex-wrap:wrap}.modal-card{max-width:calc(100vw - 20px);max-height:90dvh;overflow:auto}.itinerary-title{flex-wrap:wrap}.itinerary-list{min-height:0}.header-actions select{max-width:100%}
+}
+@media print{.page-nav,.reorder,.poi-directions-btn{display:none!important}body .left-panel{display:block!important;width:100%!important;height:auto!important;overflow:visible!important}body .itinerary-list,body .itinerary-title{display:block!important;overflow:visible!important;height:auto!important;padding:10px!important}body .main-container{overflow:visible!important}body .right-panel{display:none!important}}
+</style>
+</head>
+<body data-page="plan">
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="brand">
+            <div class="brand-icon">🧭</div>
+            <div>
+                <div class="brand-title">
+                    VietTravel Multi-AI
+                    <span class="badge-green">AI 1 • AI 2 • AI 3 • Offline</span>
+                </div>
+                <div class="brand-sub">Hệ thống Du lịch Đa AI • Chế độ riêng tư</div>
+            </div>
+        </div>
+        <div class="header-actions">
+            <select id="active-ai-provider" class="ai-Selector-top" onchange="syncAiSelector(this.value)">
+                <option value="free_gpt">🤖 AI 1</option>
+                <option value="deepseek">🐋 AI 2</option>
+                <option value="groq">⚡ AI 3</option>
+                <option value="offline">📚 Offline</option>
+            </select>
+            <button class="btn-pdf" onclick="window.print()">🖨️ Xuất PDF</button>
+            <button class="btn-secondary" onclick="toggleApiModal()">👋 Lời chào</button>
+        </div>
+    </header>
+
+    <nav class="page-nav" aria-label="Điều hướng"><button data-tab="plan" class="active" onclick="showPage('plan')">✈️ Thiết kế</button><button data-tab="itinerary" onclick="showPage('itinerary')">🗓️ Lịch trình</button><button data-tab="map" onclick="showPage('map')">🗺️ Bản đồ & AI</button></nav>
+    <!-- MAIN CONTENT -->
+    <div class="main-container">
+
+        <!-- LEFT PANEL -->
+        <div class="left-panel">
+            <div class="planner-heading"><div><span class="planner-eyebrow">VIETTRAVEL PLANNER</span><h2>✈️ Thiết kế chuyến đi</h2><p>Chọn điểm đến, lịch trình và phong cách du lịch của bạn</p></div><span class="planner-heading-icon">🌿</span></div>
+            <div class="control-box">
+                <div class="form-grid">
+                    <div>
+                        <label>1. Điểm đến</label>
+                        <select id="destination" class="form-control" onchange="onDestinationChange()">
+                            <option value="" selected disabled>📍 Chọn điểm đến của bạn...</option>
+                            <option value="quangbinh">Quảng Bình (Phong Nha)</option>
+                            <option value="sapa">Sa Pa (Lào Cai)</option>
+                            <option value="dalat">Đà Lạt (Lâm Đồng)</option>
+                            <option value="danang">Đà Nẵng - Hội An</option>
+                            <option value="hanoi">Hà Nội</option>
+                            <option value="hagiang">Hà Giang</option>
+                            <option value="halong">Hạ Long (Quảng Ninh)</option>
+                            <option value="ninhbinh">Ninh Bình</option>
+                            <option value="mocchau">Mộc Châu (Sơn La)</option>
+                            <option value="hue">Huế</option>
+                            <option value="quynhon">Quy Nhơn (Bình Định)</option>
+                            <option value="nhatrang">Nha Trang (Khánh Hòa)</option>
+                            <option value="muine">Mũi Né - Phan Thiết</option>
+                            <option value="vungtau">Vũng Tàu</option>
+                            <option value="tphcm">TP. Hồ Chí Minh</option>
+                            <option value="cantho">Cần Thơ (Miền Tây)</option>
+                            <option value="phuquoc">Phú Quốc</option>
+                            <option value="caobang">Cao Bằng (Bản Giốc - Pác Bó)</option>
+                            <option value="tuyhoa">Phú Yên (Tuy Hòa)</option>
+                            <option value="buonmathuot">Buôn Ma Thuột (Đắk Lắk)</option>
+                            <option value="condao">Côn Đảo</option>
+                            <option value="haiphong">Hải Phòng - Cát Bà</option>
+                            <option value="thanhhoa">Thanh Hóa - Sầm Sơn / Pù Luông</option>
+                            <option value="angiang">Châu Đốc - An Giang</option>
+                            <option value="quangninh">Quảng Ninh (Yên Tử - Cô Tô)</option>
+                            <option value="custom">🔍 Tỉnh/Huyện khác (Dùng AI)...</option>
+                        </select>
+                    </div>
+                    <div id="custom-city-box" class="hidden">
+                        <label>Nhập tên Tỉnh/Huyện</label>
+                        <input id="custom-city" type="text" class="form-control" placeholder="VD: Phú Yên, Tà Xùa..." />
+                    </div>
+                    <div>
+                        <label>2. Số ngày đi</label>
+                        <select id="days" class="form-control" onchange="generatePlan()">
+                            <option value="1">1 Ngày</option>
+                            <option value="2" selected>2 Ngày 1 Đêm</option>
+                            <option value="3">3 Ngày 2 Đêm</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>3. Ngân sách tổng/người</label>
+                        <input id="budget" type="number" class="form-control" value="2500000" step="500000" onchange="generatePlan()" />
+                    </div>
+                    <div>
+                        <label>4. Số người tham gia</label>
+                        <select id="group-size" class="form-control" onchange="generatePlan()">
+                            <option value="1">1 người</option>
+                            <option value="2" selected>2 người</option>
+                            <option value="3">3 người</option>
+                            <option value="4">4 người</option>
+                            <option value="5">5 người</option>
+                            <option value="6">6 người</option>
+                            <option value="7">7 người</option>
+                            <option value="8">8 người</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>5. Hạng Khách sạn/Đêm</label>
+                        <select id="hotel-mode" class="form-control" onchange="generatePlan()">
+                            <option value="homestay" selected>🏡 Homestay / Hostel (~300k/đêm)</option>
+                            <option value="hotel3">🏨 Khách sạn 3 Sao (~600k/đêm)</option>
+                            <option value="resort">🏖️ Resort / 4-5 Sao (~1.400k/đêm)</option>
+                            <option value="none">🎒 Không thuê phòng (0đ)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>6. Kịch bản Thời tiết</label>
+                        <select id="weather-mode" class="form-control" onchange="generatePlan()">
+                            <option value="sunny">☀️ Nắng đẹp (Chuẩn)</option>
+                            <option value="rainy">🌧️ Mưa lớn (Ưu tiên Indoor)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="tag-row">
+                    <div class="tags-wrap">
+                        <button type="button" onclick="toggleTag(this)" data-tag="nature" class="tag-btn active">🌲 Thiên nhiên</button>
+                        <button type="button" onclick="toggleTag(this)" data-tag="food" class="tag-btn active">🍜 Ẩm thực</button>
+                        <button type="button" onclick="toggleTag(this)" data-tag="culture" class="tag-btn active">🏛️ Văn hóa</button>
+                        <button type="button" onclick="toggleTag(this)" data-tag="chill" class="tag-btn active">☕ Cafe</button>
+                    </div>
+                    <div style="display:flex; gap:6px;">
+                        <button onclick="autoFitBudget()" class="btn-secondary">⚖️ Tự cân đối Ngân sách</button>
+                        <button onclick="generateAndOpen()" id="btn-generate" class="btn-primary">✨ Tối ưu Lộ trình</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STATS BAR -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">Vé + Ăn uống</span>
+                    <span id="stat-poi-cost" class="stat-val" style="color:#0f766e;">0 đ</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Khách sạn</span>
+                    <span id="stat-fixed-cost" class="stat-val" style="color:#4338ca;">0 đ</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Tổng dự kiến/người</span>
+                    <span id="stat-cost" class="stat-val" style="color:#047857;">0 đ</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">So với Ngân sách</span>
+                    <span id="stat-status" class="stat-val" style="color:#059669;">Đạt chuẩn</span>
+                </div>
+            </div>
+
+            <!-- ITINERARY LIST -->
+            <div class="itinerary-title"><span>🗓️ Lịch trình gợi ý</span><small>Được tối ưu theo lựa chọn của bạn</small></div>
+            <div id="itinerary-container" class="itinerary-list"></div>
+        </div>
+
+        <!-- RIGHT PANEL: BẢN ĐỒ + MULTI-AI CHAT -->
+        <div class="right-panel">
+            <div class="map-controls">
+                <button class="map-btn" onclick="zoomMap(1)" title="Phóng to">+</button>
+                <button class="map-btn" onclick="zoomMap(-1)" title="Thu nhỏ">−</button>
+                <button class="map-btn" onclick="fitAllMarkers()" title="Căn giữa toàn lộ trình" style="font-size:14px;">🎯</button>
+                <button class="map-btn map-location-btn" id="locate-me-btn" onclick="locateMe()" title="Dùng GPS để xác định vị trí hiện tại">📍 Vị trí của tôi</button>
+            </div>
+
+            <div class="map-mode-switch">
+                <button id="mode-route-btn" class="mode-btn active" onclick="switchMapMode('route')">🗺️ Bản đồ Lộ trình AI (2-Opt)</button>
+                <button id="mode-gmap-btn" class="mode-btn" onclick="switchMapMode('gmap')">🌍 Google Maps Chi tiết</button>
+            </div>
+
+            <div id="map-viewport">
+                <div id="tile-layer"></div>
+                <canvas id="route-canvas"></canvas>
+                <div id="marker-layer"></div>
+                <div id="popup-layer"></div>
+                <div id="location-status" class="location-status" role="status" aria-live="polite"></div>
+                <div id="map-attribution">Tiles © <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> and data providers</div>
+            </div>
+
+            <div id="directions-panel" class="directions-panel" aria-live="polite">
+                <div class="directions-head"><strong id="directions-title">🧭 Chỉ đường</strong><button onclick="closeDirections()" style="border:0;background:none;font-size:17px;cursor:pointer" aria-label="Đóng">×</button></div>
+                <div id="directions-summary" class="directions-summary">Chọn điểm đến trong lịch trình để xem hướng dẫn đường đi.</div>
+                <div id="directions-steps" class="directions-steps"></div>
+                <div class="direction-actions"><button onclick="clearRoadRoute()">Xóa tuyến</button><button id="open-google-directions" class="primary" onclick="openGoogleDirections()">Mở Google Maps ↗</button></div>
+            </div>
+            <iframe id="gmap-iframe" class="hidden" style="width:100%; height:100%; border:0;" loading="lazy" allowfullscreen></iframe>
+
+            <!-- KHUNG CHAT ĐA AI (MULTI-AI ASSISTANT) -->
+            <div class="ai-chat-widget">
+                <div class="ai-chat-header">
+                    <span style="cursor:pointer;" onclick="toggleChatBody()">💬 Chat Đa AI Du Lịch</span>
+                    <div style="display:flex; align-items:center; gap:6px;">
+                        <select id="chat-ai-selector" class="chat-model-select" onchange="syncAiSelector(this.value)">
+                            <option value="free_gpt">🤖 AI 1</option>
+                            <option value="deepseek">🐋 AI 2</option>
+                            <option value="groq">⚡ AI 3</option>
+                            <option value="offline">📚 Offline</option>
+                        </select>
+                        <span id="chat-toggle-icon" style="cursor:pointer; padding:0 4px;" onclick="toggleChatBody()">▼</span>
+                    </div>
+                </div>
+
+                <div id="ai-chat-body" class="ai-chat-body">
+                    <div class="chat-msg chat-bot">
+                        <span class="chat-badge">Trợ lý du lịch sẵn sàng</span><br>
+                        Chào bạn! Bạn có thể chọn <b>AI 1, AI 2, AI 3 hoặc Offline</b> để hỏi kinh nghiệm, món ngon, quà tặng hoặc nhờ lên lịch trình!
+                    </div>
+                </div>
+
+                <div id="ai-quick-chips" class="quick-chips">
+                    <button class="chip-btn" onclick="askQuick('Lên thực đơn ăn uống chi tiết từng bữa cho chuyến đi này')">🍜 Gợi ý thực đơn</button>
+                    <button class="chip-btn" onclick="askQuick('Điểm đến này có đặc sản gì mua về làm quà và giá khoảng bao nhiêu?')">🎁 Mua quà gì?</button>
+                    <button class="chip-btn" onclick="askQuick('Nên chuẩn bị trang phục gì để chụp ảnh đẹp và phù hợp thời tiết?')">👗 Mặc gì đẹp?</button>
+                    <button class="chip-btn" onclick="askQuick('Bí kíp tránh chặt chém và lưu ý an toàn khi đi điểm này')">🛡️ Mẹo tránh chặt chém</button>
+                </div>
+
+                <div id="ai-chat-input-box" class="ai-chat-input">
+                    <input id="chat-input" type="text" placeholder="Nhập câu hỏi cho AI..." onkeydown="if(event.key==='Enter') sendChatMessage()" />
+                    <button id="btn-send-chat" onclick="sendChatMessage()">Gửi</button>
+                </div>
+            </div>
+
+            <div class="map-legend">
+                <div style="font-weight:700; color:#0f172a;">📍 Lộ trình Tối ưu (K-Means + 2-Opt)</div>
+                <div style="font-size:11px; color:#047857; font-weight:600; margin-top:2px;">Tổng quãng đường: <span id="stat-dist">0 km</span></div>
+                <div class="legend-row"><span class="day-dot" style="background:#059669;"></span> Ngày 1 (Cụm địa lý 1)</div>
+                <div class="legend-row"><span class="day-dot" style="background:#2563eb;"></span> Ngày 2 (Cụm địa lý 2)</div>
+                <div class="legend-row"><span class="day-dot" style="background:#7c3aed;"></span> Ngày 3 (Cụm địa lý 3)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL QUẢN LÝ ĐA API KEY (CÓ NÚT TEST KEY TRỰC TIẾP) -->
+    <div id="api-modal" class="modal-backdrop">
+        <div class="modal-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <h3 style="font-size:16px; font-weight:700;">👋 Lời chào</h3>
+                <button onclick="toggleApiModal()" style="border:none; background:none; font-size:18px; cursor:pointer;">✕</button>
+            </div>
+
+            <div class="key-group" style="background:#ecfdf5; border-color:#a7f3d0;">
+                <div class="key-group-title" style="color:#065f46;">
+                    <span>✅ 1. AI 1</span>
+                    <span>Đang kích hoạt sẵn</span>
+                </div>
+                <p style="font-size:11.5px; color:#047857;">
+                    Hoạt động ngay lập tức mà <b>không cần nhập bất kỳ khóa nào</b>.
+                </p>
+            </div>
+
+            <div class="key-group"><div class="key-group-title">🐋 AI 2 — DeepSeek</div><button class="btn-secondary" onclick="testProviderKey('deepseek')">Kiểm tra kết nối</button><div id="status-deepseek" class="test-status"></div></div>
+            <div class="key-group"><div class="key-group-title">⚡ AI 3 — Groq</div><button class="btn-secondary" onclick="testProviderKey('groq')">Kiểm tra kết nối</button><div id="status-groq" class="test-status"></div></div>
+            <p style="font-size:12px">AI 2 và AI 3 kết nối qua máy chủ. Không cần nhập khóa. Có giới hạn sử dụng chung.</p>
+            <button class="btn-primary" onclick="toggleApiModal()">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================================
+        // 1. CƠ SỞ DỮ LIỆU ĐỊA ĐIỂM DU LỊCH VIỆT NAM CHI TIẾT
+        // ============================================================================
+        const HOTEL_COSTS = {
+            homestay: { name: "Homestay / Hostel view đẹp", costPerNight: 300000 },
+            hotel3: { name: "Khách sạn 3 Sao trung tâm", costPerNight: 600000 },
+            resort: { name: "Resort / Khách sạn 4-5 Sao", costPerNight: 1400000 },
+            none: { name: "Không thuê lưu trú (Đi trong ngày/Nhà người quen)", costPerNight: 0 }
+        };
+
+        const VIETNAM_POIS = {
+            quangbinh: {
+                name: "Quảng Bình", center: [17.5080, 106.5020],
+                aliases: ["quang binh", "quảng bình", "đồng hới", "dong hoi", "phong nha", "kẻ bàng"],
+                gifts: "Khoai deo Quảng Bình, Mực khô Nhật Lệ, Bánh lọc Mệ Xuân hút chân không, Nước mắm Bảo Ninh.",
+                clothes: "Giày thể thao chống trượt để đi động, đồ bơi + khăn tắm cho Suối Nước Moọc, váy trắng/đỏ chụp Đồi cát Quang Phú.",
+                pois: [
+                    { id: 1001, name: "Động Phong Nha (Vườn Quốc gia Phong Nha - Kẻ Bàng)", category: "attraction", tags: ["nature", "culture"], lat: 17.5815, lon: 106.2831, cost: 250000, duration: 150, open: 7, close: 16.5, indoor: true, desc: "Ngồi thuyền rồng ngược dòng sông Son tiến vào hang nước dài nhất Đông Nam Á với hệ thống thạch nhũ kỳ vĩ.", tip: "Mẹo: Ghép thuyền 12 người tại bến thuyền Xuân Sơn để chia sẻ tiền thuyền (550.000đ/thuyền)." },
+                    { id: 1002, name: "Động Thiên Đường", category: "attraction", tags: ["nature", "chill"], lat: 17.5236, lon: 106.2239, cost: 250000, duration: 150, open: 7, close: 16.5, indoor: true, desc: "Mệnh danh là 'Hoàng cung trong lòng đất' với cầu gỗ dài 1km xuyên qua các vòm hang khổng lồ mát lạnh.", tip: "Mẹo: Nên thuê xe điện khứ hồi từ cổng vào chân núi để giữ sức leo 500 bậc đá." },
+                    { id: 1003, name: "Khu du lịch Sinh thái Suối Nước Moọc", category: "attraction", tags: ["nature", "chill"], lat: 17.5472, lon: 106.2415, cost: 180000, duration: 120, open: 7.5, close: 17, indoor: false, desc: "Làn nước xanh ngọc bích mát lạnh dưới tán rừng nguyên sinh, trải nghiệm chèo thuyền Kayak và nhảy ùm.", tip: "Mẹo: Đặt mẹt gà nướng + cá suối + xôi gấc ngay tại chòi tre bên suối." },
+                    { id: 1004, name: "East Hill Phong Nha Cafe", category: "cafe", tags: ["chill", "nature"], lat: 17.5682, lon: 106.3420, cost: 65000, duration: 75, open: 7, close: 18.5, indoor: false, desc: "Quán cafe trên đồi cao ở Khương Hà với tầm nhìn 360 độ xuống thung lũng Bố Trạch và dãy núi đá vôi.", tip: "Mẹo: Điểm ngắm hoàng hôn đẹp nhất khu vực Phong Nha, có phục vụ gà nướng muối cheo." },
+                    { id: 1005, name: "Cháo Canh Cá Lóc Gia Bảo (Đồng Hới)", category: "food", tags: ["food"], lat: 17.4712, lon: 106.6215, cost: 45000, duration: 50, open: 6, close: 13.5, indoor: true, desc: "Đặc sản cháo canh bột mì thái sợi thủ công nấu cùng cá lóc đồng, tôm tươi và hành tăm thơm nồng.", tip: "Món phải thử: Gọi thêm đĩa ram giòn chấm kèm nước dùng cháo canh chuẩn vị người Quảng Bình." },
+                    { id: 1006, name: "Đồi Cát Quang Phú & Biển Nhật Lệ", category: "attraction", tags: ["nature", "chill"], lat: 17.5218, lon: 106.6185, cost: 30000, duration: 90, open: 5, close: 18.5, indoor: false, desc: "Tiểu sa mạc cát trắng mịn chạy thẳng ra biển Nhật Lệ với trò trượt cát bằng ván cực vui.", tip: "Mẹo: Đi lúc 5h30 sáng hoặc sau 16h30 chiều để cát không bị nóng." },
+                    { id: 1007, name: "Bánh Bột Lọc Mệ Xuân (Đường Lê Thành Đồng)", category: "food", tags: ["food"], lat: 17.4695, lon: 106.6238, cost: 60000, duration: 60, open: 10, close: 21, indoor: true, desc: "Quán bánh lọc lá, bánh lọc trần nhân tôm sông + thịt ba chỉ rim mặn ngọt và bánh nậm trứ danh Đồng Hới.", tip: "Mẹo: Có thể mua bánh lọc sống hút chân không mang về làm quà." },
+                    { id: 1008, name: "Quảng Bình Quan & Tượng Đài Mẹ Suốt", category: "attraction", tags: ["culture"], lat: 17.4662, lon: 106.6251, cost: 0, duration: 50, open: 6, close: 22, indoor: false, desc: "Cổng thành cổ thuộc hệ thống Lũy Thầy thời chúa Nguyễn và bến đò lịch sử bên dòng sông Nhật Lệ.", tip: "Mẹo: Buổi tối lên đèn rất đẹp, ngay sát phố đi bộ ven sông Nhật Lệ." },
+                    { id: 1009, name: "Phố Hải Sản Biển Nhật Lệ (Đường Trương Pháp)", category: "food", tags: ["food", "chill"], lat: 17.4885, lon: 106.6242, cost: 220000, duration: 90, open: 10.5, close: 23, indoor: true, desc: "Thưởng thức mực nhảy tươi sống, đẻn biển hầm sả ớt và lẩu cá khoai ngay sát bờ biển Nhật Lệ.", tip: "Món phải thử: Mực một nắng nướng than hoa và gỏi cá trích." }
+                ]
+            },
+            sapa: {
+                name: "Sa Pa (Lào Cai)", center: [22.3364, 103.8438],
+                aliases: ["sa pa", "sapa", "lào cai", "lao cai", "fansipan"],
+                gifts: "Thịt trâu gác bếp, Tương ớt Mường Khương, Nấm hương rừng, Muối chẩm chéo, Rượu táo mèo.",
+                clothes: "Áo khoác giữ nhiệt/áo gió vì đỉnh Fansipan lạnh 8-12°C, giày êm chân để đi bộ bản Cát Cát.",
+                pois: [
+                    { id: 601, name: "Nhà thờ Đá Sa Pa & Quảng trường", category: "attraction", tags: ["culture", "chill"], lat: 22.3350, lon: 103.8419, cost: 0, duration: 45, open: 6, close: 22, indoor: true, desc: "Công trình kiến trúc Pháp cổ xây bằng đá đẽo từ năm 1895 tại trung tâm thị xã Sa Pa.", tip: "Mẹo: Tối thứ 7 có phiên Chợ Tình vùng cao ngay trước sân quảng trường." },
+                    { id: 602, name: "Đỉnh Fansipan - Sun World Legend", category: "attraction", tags: ["nature", "culture"], lat: 22.3033, lon: 103.7750, cost: 800000, duration: 180, open: 7.5, close: 16.5, indoor: false, desc: "Đi tàu hỏa leo núi Mường Hoa và cáp treo 3 dây vượt biển mây lên Nóc nhà Đông Dương cao 3.143m.", tip: "Mẹo: Mang theo áo khoác cản gió vì trên đỉnh nhiệt độ thường thấp hơn thị trấn 7-10°C." },
+                    { id: 603, name: "Bản Cát Cát & Thác Tiên Sa", category: "attraction", tags: ["culture", "nature"], lat: 22.3275, lon: 103.8315, cost: 150000, duration: 120, open: 6, close: 18, indoor: false, desc: "Bản làng cổ của người Mông dưới chân dãy Hoàng Liên Sơn với cối xay nước và nghề dệt thổ cẩm.", tip: "Mẹo: Thuê trang phục dân tộc ngay đầu cổng bản (50.000đ) để chụp ảnh bên suối Vàng." },
+                    { id: 604, name: "Lẩu Cá Hồi & Cá Tầm Vua Sa Pa", category: "food", tags: ["food"], lat: 22.3368, lon: 103.8432, cost: 250000, duration: 80, open: 10, close: 22, indoor: true, desc: "Thưởng thức gỏi cá hồi tươi và lẩu cá tầm nước suối lạnh ăn kèm rau cải mèo, ngọn su su.", tip: "Món phải thử: Cá hồi nướng giấy bạc và rượu táo mèo êm dịu." },
+                    { id: 605, name: "Viettrekking Cafe Sa Pa", category: "cafe", tags: ["chill", "nature"], lat: 22.3332, lon: 103.8395, cost: 70000, duration: 75, open: 7, close: 21, indoor: true, desc: "Quán cafe săn mây nổi tiếng nhất Sa Pa, nơi ngắm tàu hỏa leo núi đỏ rực lướt qua thung lũng.", tip: "Mẹo: Ra khu ban công gỗ lúc 7h30 - 8h30 sáng là khung giờ biển mây dày nhất." },
+                    { id: 606, name: "Bản Tả Van & Thung lũng Mường Hoa", category: "attraction", tags: ["nature", "culture"], lat: 22.2965, lon: 103.8892, cost: 100000, duration: 120, open: 6.5, close: 17.5, indoor: false, desc: "Chiêm ngưỡng ruộng bậc thang kỳ vĩ của người Giáy và bãi đá cổ Sa Pa khắc hoa văn bí ẩn.", tip: "Mẹo: Rất hợp đi bộ trekking nhẹ nhàng dọc theo bờ suối Mường Hoa." },
+                    { id: 607, name: "Cốn Sủi Ông Há (Đường Điện Biên Phủ)", category: "food", tags: ["food"], lat: 22.3392, lon: 103.8455, cost: 50000, duration: 50, open: 6.5, close: 14, indoor: true, desc: "Đặc sản mì sợi dẹt chan nước sốt sệt đậm đà, rắc củ rong giòn rụm, thịt bò thái lát và trứng lòng đào.", tip: "Mẹo: Gọi thêm sủi cảo nhân thịt nóng hổi cho bữa sáng ấm bụng." }
+                ]
+            },
+            dalat: {
+                name: "Đà Lạt", center: [11.9404, 108.4583],
+                aliases: ["đà lạt", "da lat", "dalat", "lâm đồng", "lam dong"],
+                gifts: "Dâu tây tươi tại vườn, Hồng treo gió công nghệ Nhật, Trà Atiso túi lọc, Mứt hoa quả L'angfarm.",
+                clothes: "Áo len mỏng, khăn choàng cổ, trang phục tone nâu/be/trắng rất hợp với đồi thông và quán cafe gỗ.",
+                pois: [
+                    { id: 101, name: "Quảng trường Lâm Viên & Hồ Xuân Hương", category: "attraction", tags: ["chill", "nature"], lat: 11.9404, lon: 108.4450, cost: 0, duration: 45, open: 6, close: 23, indoor: false, desc: "Biểu tượng nụ hoa Atiso & Bông hoa Dã Quỳ bằng kính màu khổng lồ bên bờ Hồ Xuân Hương.", tip: "Mẹo: Thưởng thức bánh tráng nướng và sữa đậu nành nóng ven hồ buổi tối." },
+                    { id: 102, name: "Bánh Căn Lệ Yersin Đà Lạt", category: "food", tags: ["food"], lat: 11.9465, lon: 108.4419, cost: 50000, duration: 60, open: 6.5, close: 14, indoor: true, desc: "Bánh căn trứng cút, bò bằm nướng khuôn đất nung nóng hổi ăn kèm chén xíu mại viên.", tip: "Món phải thử: Sữa chua phô mai Đà Lạt tráng miệng béo ngậy." },
+                    { id: 103, name: "Dinh Bảo Đại (Dinh III)", category: "attraction", tags: ["culture"], lat: 11.9301, lon: 108.4295, cost: 40000, duration: 75, open: 7, close: 17.5, indoor: true, desc: "Biệt điện mùa hè của vua Bảo Đại và Nam Phương Hoàng Hậu giữa đồi thông Ái Ân.", tip: "Mẹo: Giữ nguyên nội thất hoàng gia nguyên bản, điểm tham quan trong nhà rất tốt khi mưa." },
+                    { id: 104, name: "Lẩu Gà Lá É Tao Ngộ (Đường 3/4)", category: "food", tags: ["food"], lat: 11.9362, lon: 108.4485, cost: 150000, duration: 75, open: 10, close: 22, indoor: true, desc: "Gà ta chặt miếng nấu cùng măng củ tươi, nấm bào ngư và lá é the mát cay nồng vị ớt hiểm xanh.", tip: "Mẹo: Chấm thịt gà với muối ớt xanh giã nhuyễn chuẩn vị." },
+                    { id: 105, name: "Thiền Viện Trúc Lâm & Hồ Tuyền Lâm", category: "attraction", tags: ["culture", "nature"], lat: 11.9033, lon: 108.4352, cost: 0, duration: 90, open: 7, close: 17, indoor: false, desc: "Thiền viện lớn nhất Lâm Đồng trên núi Phụng Hoàng nhìn xuống Hồ Tuyền Lâm xanh ngắt.", tip: "Mẹo: Có thể đi cáp treo từ Đồi Robin qua rừng thông xuống thẳng Thiền Viện." },
+                    { id: 106, name: "Đồi Chè Cầu Đất (Cau Dat Farm)", category: "attraction", tags: ["nature", "chill"], lat: 11.8741, lon: 108.5670, cost: 0, duration: 100, open: 5.5, close: 17.5, indoor: false, desc: "Điểm săn mây thảm gỗ và chụp ảnh đồi chè 100 năm tuổi cùng dàn tua-bin điện gió trắng muốt.", tip: "Mẹo: Ghé quán cafe container 360 độ ngay giữa đồi chè." },
+                    { id: 107, name: "Chùa Linh Phước (Chùa Ve Chai - Trại Mát)", category: "attraction", tags: ["culture"], lat: 11.9438, lon: 108.5002, cost: 0, duration: 75, open: 7, close: 17, indoor: true, desc: "Ngôi chùa giữ 11 kỷ lục Việt Nam với kiến trúc khảm hàng triệu mảnh sành sứ và tượng Phật bằng hoa bất tử.", tip: "Mẹo: Kết hợp đi tàu cổ từ Ga Đà Lạt xuống Trại Mát để ghé chùa." },
+                    { id: 108, name: "Tiệm Cà Phê Túi Mơ To", category: "cafe", tags: ["chill", "nature"], lat: 11.9482, lon: 108.4815, cost: 75000, duration: 75, open: 7, close: 21.5, indoor: false, desc: "Quán cafe nhà kính cổ điển giữa vườn cúc họa mi, hướng nhìn thẳng xuống thung lũng nhà lồng lên đèn.", tip: "Mẹo: Thời điểm đẹp nhất là 16h30 - 17h45 để đón hoàng hôn tím Đà Lạt." }
+                ]
+            },
+            danang: {
+                name: "Đà Nẵng - Hội An", center: [16.0471, 108.2262],
+                aliases: ["đà nẵng", "da nang", "danang", "hội an", "hoi an", "quảng nam"],
+                gifts: "Chả bò Đà Nẵng (Bà Tâm), Bánh khô mè Cẩm Lệ, Đèn lồng lụa Hội An, Tương ớt Hội An.",
+                clothes: "Đồ bơi biển Mỹ Khê, trang phục màu trắng/vàng/đỏ nổi bật trên nền tường vàng Phố cổ Hội An.",
+                pois: [
+                    { id: 201, name: "Chùa Linh Ứng - Bán đảo Sơn Trà", category: "attraction", tags: ["culture", "nature"], lat: 16.1003, lon: 108.2775, cost: 0, duration: 90, open: 6, close: 21, indoor: false, desc: "Ngôi chùa có tượng Phật Bà Quan Âm cao 67m lưng tựa núi Sơn Trà, mặt hướng ra vùng biển Đông.", tip: "Mẹo: Đường đèo ven biển lên chùa có nhiều góc chụp toàn cảnh vịnh Đà Nẵng cực đẹp." },
+                    { id: 202, name: "Bãi biển Mỹ Khê", category: "attraction", tags: ["nature", "chill"], lat: 16.0598, lon: 108.2465, cost: 0, duration: 90, open: 5, close: 22, indoor: false, desc: "Một trong 6 bãi biển quyến rũ nhất hành tinh do Forbes bình chọn với bờ cát trắng thoải dài.", tip: "Mẹo: Tắm biển sáng sớm và thưởng thức nước dừa tươi tại các lounge ven biển." },
+                    { id: 203, name: "Mì Quảng Bà Mua (Đường Trần Bình Trọng)", category: "food", tags: ["food"], lat: 16.0622, lon: 108.2215, cost: 55000, duration: 60, open: 6.5, close: 21.5, indoor: true, desc: "Đặc sản mì Quảng tôm thịt, cá lóc, mì gà rút xương ăn kèm bánh tráng mè nướng giòn và rau sống.", tip: "Món phải thử: Mì Quảng ếch bếp trang và bánh tráng cuốn thịt heo." },
+                    { id: 204, name: "Danh thắng Ngũ Hành Sơn & Làng Đá Non Nước", category: "attraction", tags: ["culture", "nature"], lat: 16.0039, lon: 108.2631, cost: 40000, duration: 100, open: 7, close: 17.5, indoor: false, desc: "Quần thể 5 ngọn núi đá vôi Kim - Mộc - Thủy - Hỏa - Thổ cùng động Huyền Không huyền ảo.", tip: "Mẹo: Nằm ngay trên trục đường từ Đà Nẵng chạy thẳng vào Phố cổ Hội An." },
+                    { id: 205, name: "Phố cổ Hội An & Chùa Cầu", category: "attraction", tags: ["culture", "chill"], lat: 15.8772, lon: 108.3280, cost: 80000, duration: 150, open: 7, close: 22.5, indoor: false, desc: "Di sản văn hóa thế giới với những mái ngói rêu phong, giàn hoa giấy và phố đèn lồng bên sông Hoài.", tip: "Mẹo: Thử nước Mót Hội An và thả hoa đăng trên sông Hoài sau 18h30." },
+                    { id: 206, name: "Cơm Gà Bà Buội Hội An (22 Phan Chu Trinh)", category: "food", tags: ["food"], lat: 15.8781, lon: 108.3292, cost: 65000, duration: 60, open: 10.5, close: 20.5, indoor: true, desc: "Quán cơm gà xé lâu đời từ năm 1955 với hạt cơm dẻo thơm nấu bằng nước luộc gà ta và nghệ tươi.", tip: "Món phải thử: Gọi thêm đĩa lòng gà trộn hành tây và bát canh cải ngọt." },
+                    { id: 207, name: "Bảo tàng Điêu khắc Chăm Đà Nẵng", category: "attraction", tags: ["culture"], lat: 16.0605, lon: 108.2235, cost: 60000, duration: 75, open: 7, close: 17, indoor: true, desc: "Bảo tàng trưng bày bộ sưu tập cổ vật vương quốc Champa lớn nhất thế giới bên chân Cầu Rồng.", tip: "Mẹo: Có thuyết minh tự động bằng mã QR tiếng Việt rất chi tiết." }
+                ]
+            },
+            hanoi: {
+                name: "Hà Nội", center: [21.0285, 105.8542],
+                aliases: ["hà nội", "ha noi", "hanoi", "thủ đô"],
+                gifts: "Cốm làng Vòng / Bánh cốm Nguyên Ninh, Ô mai Hàng Đường (Hồng Lam), Trà sen Tây Hồ.",
+                clothes: "Trang phục thanh lịch khi vào Lăng Bác và Văn Miếu, giày bệt êm chân để dạo 36 phố phường.",
+                pois: [
+                    { id: 301, name: "Hồ Hoàn Kiếm & Đền Ngọc Sơn", category: "attraction", tags: ["culture", "nature"], lat: 21.0313, lon: 105.8525, cost: 30000, duration: 75, open: 7, close: 22, indoor: false, desc: "Trái tim của Thủ đô ngàn năm văn hiến với Tháp Rùa, Tháp Bút và Cầu Thê Húc đỏ thắm.", tip: "Mẹo: Cuối tuần khu vực quanh hồ trở thành Phố đi bộ sôi động." },
+                    { id: 302, name: "Phở Thìn Bờ Hồ (61 Đinh Tiên Hoàng)", category: "food", tags: ["food"], lat: 21.0320, lon: 105.8548, cost: 65000, duration: 50, open: 6, close: 21, indoor: true, desc: "Thương hiệu phở bò truyền thống từ năm 1955 với nước dùng trong vắt, ngọt thanh từ xương ống.", tip: "Món phải thử: Phở tái chín kèm quẩy giòn và trà đá phố cổ." },
+                    { id: 303, name: "Văn Miếu - Quốc Tử Giám", category: "attraction", tags: ["culture"], lat: 21.0278, lon: 105.8355, cost: 70000, duration: 90, open: 8, close: 17, indoor: true, desc: "Trường đại học đầu tiên của Việt Nam với Khuê Văn Các và 82 bia Tiến sĩ được UNESCO vinh danh.", tip: "Mẹo: Có tour đêm Văn Miếu trình chiếu 3D Mapping cực kỳ ấn tượng." },
+                    { id: 304, name: "Bún Chả Hương Liên (24 Lê Văn Hưu)", category: "food", tags: ["food"], lat: 21.0182, lon: 105.8535, cost: 75000, duration: 60, open: 10, close: 20.5, indoor: true, desc: "Quán bún chả chuẩn vị Hà Thành nơi Tổng thống Obama và đầu bếp Anthony Bourdain từng thưởng thức.", tip: "Món phải thử: Combo bún chả + nem hải sản chiên giòn." },
+                    { id: 305, name: "Lăng Chủ tịch Hồ Chí Minh & Chùa Một Cột", category: "attraction", tags: ["culture"], lat: 21.0368, lon: 105.8347, cost: 0, duration: 90, open: 7.5, close: 16.5, indoor: false, desc: "Quần thể di tích lịch sử Ba Đình, Phủ Chủ tịch, Nhà sàn Bác Hồ và ngôi chùa có kiến trúc độc nhất.", tip: "Mẹo: Trang phục lịch sự khi vào viếng Lăng và tham quan khu di tích." },
+                    { id: 306, name: "Cà Phê Giảng (39 Nguyễn Hữu Huân)", category: "cafe", tags: ["chill", "food"], lat: 21.0338, lon: 105.8542, cost: 45000, duration: 50, open: 7, close: 22, indoor: true, desc: "Cái nôi của món Cà phê Trứng Hà Nội từ năm 1946 với lớp kem trứng đánh bông béo ngậy, không tanh.", tip: "Món phải thử: Cà phê trứng nóng đặt trong bát nước ấm hoặc Cacao trứng." },
+                    { id: 307, name: "Hoàng thành Thăng Long", category: "attraction", tags: ["culture"], lat: 21.0341, lon: 105.8400, cost: 70000, duration: 90, open: 8, close: 17, indoor: true, desc: "Di sản văn hóa thế giới với Đoan Môn, Điện Kính Thiên và Hầm chỉ huy tác chiến D67.", tip: "Mẹo: Rất nhiều góc chụp áo dài cổ phục tuyệt đẹp trên thềm rồng đá." }
+                ]
+            },
+            hagiang: {
+                name: "Hà Giang", center: [23.1552, 105.2520],
+                aliases: ["hà giang", "ha giang", "đồng văn", "dong van", "mèo vạc"],
+                gifts: "Mật ong bạc hà Mèo Vạc, Trà Shan Tuyết cổ thụ Tây Côn Lĩnh, Bánh tam giác mạch, Lạp xưởng gác bếp.",
+                clothes: "Áo giáp/áo khoác cản gió chạy xe máy đường đèo, kính râm chống bụi, trang phục thổ cẩm.",
+                pois: [
+                    { id: 501, name: "Cột mốc Km0 Hà Giang", category: "attraction", tags: ["chill", "nature"], lat: 22.8233, lon: 104.9836, cost: 0, duration: 30, open: 6, close: 22, indoor: false, desc: "Điểm khởi đầu huyền thoại của cung đường Hạnh Phúc tiến vào Cao nguyên đá Đồng Văn.", tip: "Mẹo: Đừng quên thưởng thức kem được thiết kế hình cột mốc Km0 ngay bên cạnh." },
+                    { id: 502, name: "Cổng Trời Quản Bạ & Núi Đôi Cô Tiên", category: "attraction", tags: ["nature"], lat: 23.0494, lon: 104.9912, cost: 30000, duration: 60, open: 6, close: 18, indoor: false, desc: "Đứng trên đỉnh đèo ngắm trọn thung lũng Tam Sơn và hai ngọn núi đôi tròn trịa giữa ruộng lúa.", tip: "Mẹo: Kiểm tra phanh xe kỹ trước khi đổ đèo Bắc Sum lên Quản Bạ." },
+                    { id: 503, name: "Dinh thự Vua Mèo (Dinh Họ Vương - Sà Phìn)", category: "attraction", tags: ["culture"], lat: 23.2575, lon: 105.2492, cost: 40000, duration: 75, open: 7.5, close: 17.5, indoor: true, desc: "Kiệt tác kiến trúc giao thoa Mông - Pháp - Hoa bằng gỗ pơ-mu và đá xanh.", tip: "Mẹo: Thử món bánh tam giác mạch nướng ngay chợ nhỏ trước cổng Dinh." },
+                    { id: 504, name: "Cột Cờ Quốc Gia Lũng Cú & Bản Lô Lô Chải", category: "attraction", tags: ["culture", "nature"], lat: 23.3662, lon: 105.3175, cost: 40000, duration: 90, open: 7, close: 18, indoor: false, desc: "Điểm cực Bắc thiêng liêng trên đỉnh núi Rồng và ghé thăm bản cổ tích của người Lô Lô.", tip: "Mẹo: Ghé quán Cafe Cực Bắc trong bản Lô Lô Chải ngồi bên hàng rào đá." },
+                    { id: 505, name: "Phố Cổ Đồng Văn & Lẩu Gà Đen", category: "food", tags: ["food", "culture"], lat: 23.2775, lon: 105.3619, cost: 160000, duration: 90, open: 7, close: 22.5, indoor: true, desc: "Khu phố cổ nhà trình tường mái ngói âm dương hàng trăm năm tuổi, tối thưởng thức lẩu gà xương đen.", tip: "Món phải thử: Bánh cuốn trứng nước xương nóng vào sáng sớm tại chợ cổ." },
+                    { id: 506, name: "Đèo Mã Pí Lèng & Du thuyền Sông Nho Quế", category: "attraction", tags: ["nature", "chill"], lat: 23.2425, lon: 105.4115, cost: 120000, duration: 150, open: 6, close: 18, indoor: false, desc: "Chinh phục đèo hùng vĩ nhất Việt Nam và đi thuyền xuyên qua Hẻm vực Tu Sản sâu nhất Đông Nam Á.", tip: "Mẹo: Xuống bến thuyền Tà Làng để chụp ảnh vách đá dựng đứng cao 800m." }
+                ]
+            },
+            halong: {
+                name: "Hạ Long (Quảng Ninh)", center: [20.9599, 107.0425],
+                aliases: ["hạ long", "ha long", "quảng ninh", "quang ninh", "bãi cháy"],
+                gifts: "Chả mực giã tay Hạ Long (Thoại Lễ / Bá Kiến), Ruốc tôm, Sá sùng khô Quan Lạn.",
+                clothes: "Kính mát, mũ rộng vành đi tàu vịnh, trang phục trắng/xanh navy chụp tại Bảo tàng Quảng Ninh.",
+                pois: [
+                    { id: 921, name: "Vịnh Hạ Long - Hang Sửng Sốt & Đảo Ti Tốp", category: "attraction", tags: ["nature", "chill"], lat: 20.9101, lon: 107.0752, cost: 350000, duration: 180, open: 7, close: 17, indoor: false, desc: "Tuyến tham quan số 2 nổi tiếng nhất Vịnh Hạ Long: khám phá hang động lớn nhất vịnh và tắm biển đảo Ti Tốp.", tip: "Mẹo: Xuất phát từ Cảng tàu khách Quốc tế Hạ Long lúc 8h sáng." },
+                    { id: 922, name: "Bảo tàng Quảng Ninh & Thư viện", category: "attraction", tags: ["culture", "chill"], lat: 20.9508, lon: 107.0992, cost: 40000, duration: 90, open: 8, close: 17, indoor: true, desc: "Công trình kiến trúc kính đen phản chiếu bầu trời vịnh, bên trong trưng bày bộ xương cá voi khổng lồ.", tip: "Mẹo: Điểm check-in sống ảo và tránh nắng/mưa hoàn hảo tại Hòn Gai." },
+                    { id: 923, name: "Bánh Cuốn Chả Mực Bà Ngân / Gốc Bàng", category: "food", tags: ["food"], lat: 20.9565, lon: 107.0512, cost: 70000, duration: 60, open: 6, close: 20, indoor: true, desc: "Bánh cuốn tráng mỏng nóng hổi ăn kèm chả mực giã tay Hạ Long vàng ươm, giòn sần sật.", tip: "Món phải thử: Sữa chua trân châu Hạ Long cốt dừa tráng miệng." },
+                    { id: 924, name: "Sun World Ha Long & Cáp treo Nữ Hoàng", category: "attraction", tags: ["chill", "nature"], lat: 20.9552, lon: 107.0485, cost: 350000, duration: 150, open: 9, close: 21, indoor: false, desc: "Trải nghiệm cáp treo 2 tầng vượt cửa biển Cửa Lục lên Đồi Mặt Trời và Vòng quay Sun Wheel.", tip: "Mẹo: Đi lúc chiều muộn để ngắm cầu Bãi Cháy lên đèn từ độ cao 215m." },
+                    { id: 925, name: "La Luna / Thông Zeo Cafe Đồi Đặng Bá Hát", category: "cafe", tags: ["chill", "nature"], lat: 20.9612, lon: 107.0685, cost: 65000, duration: 75, open: 7, close: 22, indoor: true, desc: "Tổ hợp cafe rừng thông trên đồi cao nhìn thẳng ra vịnh biển và vòng quay Mặt Trời.", tip: "Mẹo: Cuối tuần thường có đêm nhạc Acoustic ngoài trời." }
+                ]
+            },
+            ninhbinh: {
+                name: "Ninh Bình", center: [20.2506, 105.9185],
+                aliases: ["ninh bình", "ninh binh", "tràng an", "tam cốc", "bái đính"],
+                gifts: "Cơm cháy chà bông Ninh Bình, Thịt dê ủ trấu, Mắm tép Gia Viễn, Rượu Kim Sơn.",
+                clothes: "Nón lá, cổ phục hoặc váy dài ngồi thuyền Tràng An, giày thể thao leo 486 bậc Hang Múa.",
+                pois: [
+                    { id: 701, name: "Quần thể Danh thắng Tràng An", category: "attraction", tags: ["nature", "culture"], lat: 20.2542, lon: 105.9182, cost: 250000, duration: 150, open: 7, close: 17, indoor: false, desc: "Di sản thế giới kép của UNESCO: ngồi đò chèo tay xuyên qua các hang nước và hành cung Vũ Lâm.", tip: "Mẹo: Chọn Tuyến 2 hoặc Tuyến 3 để vừa đi hang dài vừa ghé phim trường Kong." },
+                    { id: 702, name: "Hang Múa (Đỉnh Ngọa Long)", category: "attraction", tags: ["nature", "chill"], lat: 20.2315, lon: 105.9362, cost: 100000, duration: 100, open: 6, close: 19, indoor: false, desc: "Chinh phục 486 bậc đá rêu phong lên đỉnh núi Rồng ngắm trọn dòng sông Ngô Đồng uốn lượn.", tip: "Mẹo: Dưới chân núi có đầm sen lớn nở rộ quanh năm nhờ giống sen Nhật." },
+                    { id: 703, name: "Dê Núi & Cơm Cháy Chính Thư / Ba Cửa", category: "food", tags: ["food"], lat: 20.2652, lon: 105.9012, cost: 180000, duration: 75, open: 9, close: 21.5, indoor: true, desc: "Đặc sản dê núi đá Ninh Bình săn chắc: dê tái chanh, dê ủ trấu, lẩu dê ăn kèm cơm cháy sốt tim cật.", tip: "Món phải thử: Ốc núi luộc sả ớt chấm mắm gừng." },
+                    { id: 704, name: "Cố đô Hoa Lư (Đền Vua Đinh - Vua Lê)", category: "attraction", tags: ["culture"], lat: 20.2839, lon: 105.9042, cost: 20000, duration: 75, open: 7, close: 17, indoor: true, desc: "Kinh đô đầu tiên của nhà nước phong kiến trung ương tập quyền Việt Nam thế kỷ X.", tip: "Mẹo: Thuê thuyết minh viên tại điểm để nghe chuyện lịch sử Đinh Bộ Lĩnh." },
+                    { id: 705, name: "Phố Cổ Hoa Lư (Hồ Kỳ Lân) Về Đêm", category: "attraction", tags: ["chill", "culture"], lat: 20.2612, lon: 105.9685, cost: 0, duration: 75, open: 7, close: 23, indoor: false, desc: "Không gian văn hóa Đại Việt tái hiện các gian hàng truyền thống và hai tòa bảo tháp phát sáng giữa hồ Kỳ Lân.", tip: "Mẹo: Đi thuyền trên hồ Kỳ Lân buổi tối ngắm phố cổ lung linh đèn lồng." }
+                ]
+            },
+            mocchau: {
+                name: "Mộc Châu (Sơn La)", center: [20.8447, 104.6392],
+                aliases: ["mộc châu", "moc chau", "sơn la", "son la"],
+                gifts: "Bánh sữa non Mộc Châu, Trà Ô Long, Mận hậu / Dâu tây Chimi Farm, Thịt bê chao.",
+                clothes: "Váy maxi trắng chụp đồi chè, áo khoác nhẹ cho buổi tối cao nguyên mát lạnh.",
+                pois: [
+                    { id: 1101, name: "Đồi Chè Trái Tim Mộc Châu", category: "attraction", tags: ["nature", "chill"], lat: 20.8762, lon: 104.6615, cost: 0, duration: 90, open: 6, close: 18, indoor: false, desc: "Những luống chè xanh mướt được tạo hình trái tim trên nông trường Mộc Châu lộng gió.", tip: "Mẹo: Mua chè Ô Long và kẹo sữa non Mộc Châu ngay tại nông trường." },
+                    { id: 1102, name: "Thác Dải Yếm & Cầu Kính Bạch Long", category: "attraction", tags: ["nature", "chill"], lat: 20.8085, lon: 104.6012, cost: 100000, duration: 120, open: 7, close: 18, indoor: false, desc: "Thác nước trắng xóa như dải lụa giữa núi rừng Tây Bắc và cầu kính đi bộ dài nhất thế giới.", tip: "Mẹo: Thác nhiều nước và đẹp nhất từ tháng 4 đến tháng 10." },
+                    { id: 1103, name: "Bê Chao & Cá Hồi 64 Mộc Châu", category: "food", tags: ["food"], lat: 20.8315, lon: 104.6782, cost: 160000, duration: 75, open: 8, close: 22, indoor: true, desc: "Đặc sản thịt bê sữa thái con chì ướp sả gừng chao dầu nóng giòn bì, mềm ngọt bên trong.", tip: "Món phải thử: Bê chao, cá suối nướng mắc khén và cải mèo luộc chấm trứng." },
+                    { id: 1104, name: "Rừng Thông Bản Áng", category: "attraction", tags: ["nature", "chill"], lat: 20.8225, lon: 104.6318, cost: 60000, duration: 90, open: 6.5, close: 18.5, indoor: false, desc: "Ví như Đà Lạt thu nhỏ của Tây Bắc với hồ nước phẳng lặng bao quanh bởi rừng thông cổ thụ.", tip: "Mẹo: Đạp xe đôi quanh hồ và hái dâu tây tại vườn Chimi Farm ngay trong khu." },
+                    { id: 1105, name: "Thung Lũng Mận Nà Ka", category: "attraction", tags: ["nature", "chill"], lat: 20.8812, lon: 104.7025, cost: 30000, duration: 90, open: 6.5, close: 17.5, indoor: false, desc: "Thung lũng hàng trăm hecta mận hậu trắng xóa mùa hoa và trĩu quả đỏ mọng mùa hè.", tip: "Mẹo: Trải nghiệm tự tay hái mận sạch ăn ngay tại vườn." }
+                ]
+            },
+            hue: {
+                name: "Huế", center: [16.4637, 107.5909],
+                aliases: ["huế", "hue", "thừa thiên huế", "cố đô huế"],
+                gifts: "Mè xửng Thiên Hương, Tôm chua Trọng Tín, Trà Cung Đình Huế, Nón bài thơ.",
+                clothes: "Áo dài truyền thống hoặc cổ phục Nhật Bình chụp ảnh cung đình.",
+                pois: [
+                   { id: 801, name: "Đại Nội Huế (Hoàng Thành & Tử Cấm Thành)", category: "attraction", tags: ["culture"], lat: 16.4698, lon: 107.5786, cost: 200000, duration: 130, open: 7, close: 17.5, indoor: true, desc: "Quần thể di tích Cố đô Huế uy nghiêm của 13 vị vua triều Nguyễn với Ngọ Môn, Điện Thái Hòa.", tip: "Mẹo: Điện Kiến Trung mới phục dựng cực đẹp, thuê cổ phục ngay cổng Hiển Nhơn để chụp ảnh." },
+                    { id: 802, name: "Chùa Thiên Mụ & Bến thuyền Sông Hương", category: "attraction", tags: ["culture", "nature"], lat: 16.4534, lon: 107.5451, cost: 0, duration: 75, open: 6, close: 18, indoor: false, desc: "Ngôi chùa cổ hơn 400 năm tuổi với tháp Phước Duyên 7 tầng soi bóng xuống dòng sông Hương thơ mộng.", tip: "Mẹo: Thưởng thức đậu hũ nước đường gừng nóng bên bờ sông dưới chân chùa." },
+                    { id: 803, name: "Bún Bò Huế Mệ Kéo / Bà Tuyết (Đường Nguyễn Công Trứ)", category: "food", tags: ["food"], lat: 16.4712, lon: 107.5915, cost: 50000, duration: 50, open: 6, close: 14, indoor: true, desc: "Bún bò sợi nhỏ chuẩn vị Cố đô với nước dùng đậm vị mắm ruốc sả thơm lừng, giò heo, chả cua.", tip: "Món phải thử: Ăn kèm rau sống thái nhỏ và ớt chưng cay nồng." },
+                    { id: 804, name: "Lăng Khải Định (Ứng Lăng)", category: "attraction", tags: ["culture"], lat: 16.3991, lon: 107.5904, cost: 150000, duration: 90, open: 7, close: 17.5, indoor: true, desc: "Công trình kiến trúc giao thoa Á - Âu độc đáo với nghệ thuật khảm sành sứ và thủy tinh tinh xảo.", tip: "Mẹo: Cung Thiên Định bên trong có bức tranh 'Cửu Long Ẩn Vân' trên trần lớn nhất Việt Nam." },
+                    { id: 805, name: "Làng Hương Thủy Xuân & Đồi Vọng Cảnh", category: "attraction", tags: ["culture", "chill"], lat: 16.4285, lon: 107.5562, cost: 0, duration: 75, open: 6.5, close: 18.5, indoor: false, desc: "Làng nghề làm hương trầm rực rỡ sắc màu suốt 700 năm và đồi thông ngắm khúc quanh sông Hương.", tip: "Mẹo: Thời điểm ngắm hoàng hôn trên Đồi Vọng Cảnh đẹp nhất là 16h45 - 17h30." },
+                    { id: 806, name: "Quán Hạnh - Bánh Khoái, Nem Lụi & Bánh Bèo Nậm Lọc", category: "food", tags: ["food"], lat: 16.4645, lon: 107.5932, cost: 90000, duration: 70, open: 10, close: 21.5, indoor: true, desc: "Thiên đường các món bánh truyền thống xứ Huế ăn kèm nước lèo gan đậu phộng béo bùi.", tip: "Món phải thử: Combo bánh bèo chén + nem lụi nướng sả + chè Hẻm tráng miệng." }
+                ]
+            },
+            quynhon: {
+                name: "Quy Nhơn (Bình Định)", center: [13.7829, 109.2196],
+                aliases: ["quy nhơn", "quy nhon", "bình định", "binh dinh", "kỳ co", "eo gió"],
+                gifts: "Bánh ít lá gai Bình Định, Chả ram tôm đất, Nem chợ Huyện, Rượu Bàu Đá.",
+                clothes: "Đồ bơi biển Kỳ Co, váy maxi trắng/xanh dương chụp con đường đá Eo Gió, mũ rộng vành.",
+                pois: [
+                    { id: 811, name: "Eo Gió & Bãi biển Kỳ Co (Nhơn Lý)", category: "attraction", tags: ["nature", "chill"], lat: 13.8825, lon: 109.2952, cost: 250000, duration: 180, open: 6.5, close: 17.5, indoor: false, desc: "Eo biển xanh ngắt được mệnh danh là Jeju của Việt Nam và bãi tắm Kỳ Co nước trong 2 màu tuyệt đẹp.", tip: "Mẹo: Đi cano ra Kỳ Co lặn ngắm san hô tại Bãi Dứa, trưa ăn hải sản tại làng chài Nhơn Lý." },
+                    { id: 812, name: "Tháp Đôi Quy Nhơn", category: "attraction", tags: ["culture"], lat: 13.7912, lon: 109.2125, cost: 30000, duration: 60, open: 7, close: 18, indoor: false, desc: "Cụm 2 ngôi tháp cổ kiến trúc Champa thế kỷ XII nằm ngay trong lòng thành phố biển Quy Nhơn.", tip: "Mẹo: Khuôn viên nhiều cây xanh rợp bóng mát, rất gần cầu Thị Nại." },
+                    { id: 813, name: "Bánh Xèo Tôm Nhảy Gia Vỹ (Đường Diên Hồng)", category: "food", tags: ["food"], lat: 13.7735, lon: 109.2218, cost: 75000, duration: 60, open: 8, close: 21.5, indoor: true, desc: "Bánh xèo vỏ giòn rụm đúc cùng tôm đất tươi nhảy tanh tách và thịt bò tái, cuốn bánh tráng rau mầm.", tip: "Món phải thử: Bánh xèo tôm nhảy + nem nướng chấm nước mắm đậu phộng cay." },
+                    { id: 814, name: "Khu du lịch Ghềnh Ráng Tiên Sa & Mộ Hàn Mặc Tử", category: "attraction", tags: ["nature", "culture"], lat: 13.7485, lon: 109.2285, cost: 40000, duration: 90, open: 6.5, close: 18, indoor: false, desc: "Bãi tắm Hoàng Hậu với những viên đá cuội tròn nhẵn như trứng chim và đồi Thi Nhân thơ mộng.", tip: "Mẹo: Ghé nghệ nhân Dzũ Kha nghe thơ Hàn Mặc Tử và xem bút lửa." },
+                    { id: 815, name: "Surf Bar Quy Nhơn (Bờ biển Xuân Diệu)", category: "cafe", tags: ["chill", "nature"], lat: 13.7682, lon: 109.2315, cost: 65000, duration: 75, open: 7, close: 23, indoor: false, desc: "Quán cafe & bar ngoài trời ngay trên bãi cát biển Quy Nhơn với những chiếc lều vải lãng mạn.", tip: "Mẹo: Ngồi buổi tối nghe tiếng sóng biển và thưởng thức cocktail nhiệt đới." }
+                ]
+            },
+            nhatrang: {
+                name: "Nha Trang (Khánh Hòa)", center: [12.2388, 109.1967],
+                aliases: ["nha trang", "khánh hòa", "khanh hoa", "cam ranh"],
+                gifts: "Yến sào Khánh Hòa, Chả cá Nha Trang, Bánh xoài Cam Ranh, Mực rim me.",
+                clothes: "Đồ bơi biển, áo sơ mi Hawaii đi đảo, trang phục kín đáo khi vào Tháp Bà Ponagar.",
+                pois: [
+                    { id: 821, name: "Tháp Bà Ponagar Nha Trang", category: "attraction", tags: ["culture"], lat: 12.2654, lon: 109.1956, cost: 30000, duration: 80, open: 6, close: 17.5, indoor: true, desc: "Quần thể đền tháp Champa cổ kính từ thế kỷ VIII trên đồi Cù Lao nhìn xuống dòng sông Cái.", tip: "Mẹo: Kết hợp tắm bùn khoáng nóng I-Resort hoặc Tháp Bà ngay gần đó." },
+                    { id: 822, name: "Viện Hải Dương Học Nha Trang", category: "attraction", tags: ["nature", "culture"], lat: 12.2072, lon: 109.2145, cost: 40000, duration: 90, open: 6, close: 18, indoor: true, desc: "Nơi lưu giữ hơn 20.000 mẫu vật sinh vật biển, bộ xương cá voi khổng lồ và bể cá rạn san hô sống.", tip: "Mẹo: Điểm tham quan trong nhà cực kỳ lý tưởng cho cả ngày nắng gắt hoặc mưa." },
+                    { id: 823, name: "Bún Cá Sứa Năm Beo (Chợ Đầm)", category: "food", tags: ["food"], lat: 12.2535, lon: 109.1932, cost: 55000, duration: 50, open: 6, close: 20, indoor: true, desc: "Đặc sản bún chả cá thu tươi dai ngọt kết hợp sứa biển giòn sần sật trong nước dùng nấu từ cá cờ.", tip: "Món phải thử: Gọi tô bún cá sứa đặc biệt kèm chả cá hấp." },
+                    { id: 824, name: "VinWonders Nha Trang (Đảo Hòn Tre)", category: "attraction", tags: ["nature", "chill"], lat: 12.2215, lon: 109.2425, cost: 800000, duration: 210, open: 8.5, close: 21, indoor: false, desc: "Tổ hợp giải trí trên đảo Hòn Tre với cáp treo vượt biển, vườn thú King's Garden và Tata Show.", tip: "Mẹo: Đừng bỏ lỡ nhạc nước lúc 19h00 và Tata Show lúc 19h30 hàng tối." },
+                    { id: 825, name: "Nem Nướng Đặng Văn Quyên (Lê Lợi)", category: "food", tags: ["food"], lat: 12.2518, lon: 109.1948, cost: 85000, duration: 60, open: 7.5, close: 21.5, indoor: true, desc: "Nem nướng Ninh Hòa chính gốc cuốn cùng bánh tráng chiên giòn, xoài xanh và chấm tương nếp thịt bằm.", tip: "Món phải thử: Nem phần cuốn sẵn hoặc tự cuốn kèm bò nướng lụi." }
+                ]
+            },
+            muine: {
+                name: "Mũi Né - Phan Thiết", center: [10.9333, 108.2833],
+                aliases: ["mũi né", "mui ne", "phan thiết", "phan thiet", "bình thuận"],
+                gifts: "Nước mắm nhĩ Phan Thiết (Tĩn), Thanh long ruột đỏ, Bánh rế, Mực một nắng.",
+                clothes: "Trang phục tone trắng/đỏ/vàng đất chụp Đồi Cát Bay, dép sandal dễ đi bộ lội Suối Tiên.",
+                pois: [
+                    { id: 831, name: "Đồi Cát Trắng (Bàu Trắng) & Cung đường biển", category: "attraction", tags: ["nature", "chill"], lat: 11.0665, lon: 108.4215, cost: 50000, duration: 120, open: 5, close: 18, indoor: false, desc: "Tiểu sa mạc Sahara của Bình Thuận với hồ sen nước ngọt nằm giữa những triền cát trắng mênh mông.", tip: "Mẹo: Thuê xe Jeep vàng/cam chụp ảnh tại cung đường đôi Bàu Trắng và xe nước vàng." },
+                    { id: 832, name: "Suối Tiên Mũi Né (Suối Hồng)", category: "attraction", tags: ["nature"], lat: 10.9522, lon: 108.2512, cost: 15000, duration: 75, open: 6, close: 18, indoor: false, desc: "Dòng suối cạn đến mắt cá chân chảy dọc theo những nhũ cát đỏ cam tự nhiên kỳ thú.", tip: "Mẹo: Cởi giày lội chân trần dọc dòng suối mát lạnh cực kỳ thư giãn." },
+                    { id: 833, name: "Làng Chài Mũi Né & Chợ Hải Sản Sáng Sớm", category: "attraction", tags: ["culture", "food"], lat: 10.9465, lon: 108.2862, cost: 180000, duration: 90, open: 5.5, close: 18, indoor: false, desc: "Hàng trăm chiếc thuyền thúng tròn đầy màu sắc neo đậu và phiên chợ hải sản tươi sống ngay trên bờ biển.", tip: "Mẹo: Mua ghẹ, tôm tích tươi tại bờ và nhờ người dân hấp tại chỗ với giá chỉ 20k-30k." },
+                    { id: 834, name: "Bảo tàng Nước Mắm Làng Chài Xưa", category: "attraction", tags: ["culture"], lat: 10.9382, lon: 108.1615, cost: 100000, duration: 80, open: 8.5, close: 18, indoor: true, desc: "Bảo tàng nước mắm đầu tiên tại Việt Nam tái hiện lịch sử 300 năm nghề làm nước mắm tĩn Phan Thiết.", tip: "Mẹo: Được nếm thử nước mắm nhĩ nguyên chất và mua tĩn gốm làm quà." },
+                    { id: 835, name: "Chameleon Beach Bar / Pineapple Mũi Né", category: "cafe", tags: ["chill", "food"], lat: 10.9495, lon: 108.2125, cost: 90000, duration: 80, open: 9, close: 23, indoor: false, desc: "Quán cafe & ẩm thực phong cách nhiệt đới Âu-Mỹ ngay sát bãi biển Hàm Tiến.", tip: "Mẹo: Ghé lúc 16h30 ngắm mặt trời lặn xuống biển Mũi Né." }
+                ]
+            },
+            vungtau: {
+                name: "Vũng Tàu", center: [10.3460, 107.0843],
+                aliases: ["vũng tàu", "vung tau", "bà rịa", "hồ tràm"],
+                gifts: "Bánh bông lan trứng muối Gốc Cột Điện, Mứt hạt bàng Côn Đảo, Hải sản khô.",
+                clothes: "Trang phục năng động leo Tượng Chúa Kitô và Hải đăng, đồ dạo biển Bãi Trước.",
+                pois: [
+                    { id: 841, name: "Tượng Chúa Kitô Vua (Đỉnh Núi Nhỏ)", category: "attraction", tags: ["culture", "nature"], lat: 10.3264, lon: 107.0839, cost: 0, duration: 90, open: 7, close: 17, indoor: false, desc: "Chinh phục gần 800 bậc thang lên cánh tay Tượng Chúa cao 32m ngắm toàn cảnh biển Vũng Tàu.", tip: "Mẹo: Mặc quần/váy dài qua đầu gối để được phép lên cầu thang xoắn bên trong tượng." },
+                    { id: 842, name: "Ngọn Hải Đăng Vũng Tàu & Yaourt Cô Tiên", category: "attraction", tags: ["nature", "chill"], lat: 10.3358, lon: 107.0768, cost: 20000, duration: 75, open: 7, close: 21, indoor: false, desc: "Một trong những ngọn hải đăng cổ nhất Việt Nam (năm 1862) với con đường hoa sứ tuyệt đẹp.", tip: "Món phải thử: Yaourt dẻo và trứng lòng đào luộc nước khoáng tại quán Cô Tiên." },
+                    { id: 843, name: "Bánh Khọt Gốc Vú Sữa (14 Nguyễn Trường Tộ)", category: "food", tags: ["food"], lat: 10.3452, lon: 107.0785, cost: 75000, duration: 60, open: 7, close: 15.5, indoor: true, desc: "Thương hiệu bánh khọt tôm tươi rắc tôm cháy đỏ au, chiên giòn cuốn rau cải xanh và đu đủ bào.", tip: "Mẹo: Đi vào khung giờ 8h-10h sáng để không phải xếp hàng lâu." },
+                    { id: 844, name: "Bạch Dinh (Villa Blanche - Bãi Trước)", category: "attraction", tags: ["culture"], lat: 10.3518, lon: 107.0715, cost: 15000, duration: 70, open: 7, close: 17.5, indoor: true, desc: "Dinh thự kiến trúc Pháp màu trắng tinh khôi xây từ năm 1898 giữa rừng cây giá tỵ và hoa sứ cổ thụ.", tip: "Mẹo: Điểm tham quan trong nhà rất mát mẻ và lưu giữ nhiều cổ vật gốm sứ." },
+                    { id: 845, name: "Lẩu Cá Đuối Hoàng Minh (Trương Công Định)", category: "food", tags: ["food"], lat: 10.3485, lon: 107.0812, cost: 150000, duration: 75, open: 9.5, close: 22.5, indoor: true, desc: "Đặc sản lẩu cá đuối nấu măng chua chua cay đậm đà, thịt cá đuối mềm và sụn giòn sần sật.", tip: "Món phải thử: Lẩu cá đuối ăn kèm bún tươi và nước mắm ớt hiểm." }
+                ]
+            },
+            tphcm: {
+                name: "TP. Hồ Chí Minh (Sài Gòn)", center: [10.7769, 106.7009],
+                aliases: ["tp.hcm", "tphcm", "sài gòn", "sai gon", "hồ chí minh"],
+                gifts: "Cơm cháy chà bông Sài Gòn, Bánh pía Tân Huê Viên, Cà phê rang xay, Khô bò.",
+                clothes: "Trang phục thoáng mát năng động, giày sneaker đi bộ phố Nguyễn Huệ và Dinh Độc Lập.",
+                pois: [
+                    { id: 851, name: "Dinh Độc Lập (Hội trường Thống Nhất)", category: "attraction", tags: ["culture"], lat: 10.7770, lon: 106.6953, cost: 65000, duration: 100, open: 7.5, close: 17, indoor: true, desc: "Di tích quốc gia đặc biệt gắn liền với lịch sử thống nhất đất nước và kiến trúc hiện đại của KTS Ngô Viết Thụ.", tip: "Mẹo: Đừng bỏ qua tầng hầm chỉ huy chống bom kiên cố bên dưới Dinh." },
+                    { id: 852, name: "Nhà thờ Đức Bà & Bưu điện Trung tâm Sài Gòn", category: "attraction", tags: ["culture", "chill"], lat: 10.7798, lon: 106.6990, cost: 0, duration: 60, open: 7, close: 19, indoor: true, desc: "Cụm kiến trúc Pháp biểu tượng của Sài Gòn và Đường sách Nguyễn Văn Bình rợp bóng cây ngay sát bên.", tip: "Mẹo: Thưởng thức cà phê bệt Hàn Thuyên và gửi bưu thiếp kỷ niệm tại Bưu điện." },
+                    { id: 853, name: "Cơm Tấm Ba Ghiền / Bụi Sài Gòn", category: "food", tags: ["food"], lat: 10.7895, lon: 106.6812, cost: 85000, duration: 60, open: 7, close: 21, indoor: true, desc: "Dĩa cơm tấm sườn nướng tảng dày mềm mọng, bì, chả trứng, lạp xưởng được Michelin vinh danh Bib Gourmand.", tip: "Món phải thử: Cơm tấm sườn bì chả ốp la rưới mỡ hành và đồ chua." },
+                    { id: 854, name: "Chợ Bến Thành & Phố đi bộ Nguyễn Huệ", category: "attraction", tags: ["culture", "food"], lat: 10.7725, lon: 106.6980, cost: 50000, duration: 90, open: 6, close: 22.5, indoor: true, desc: "Khu chợ biểu tượng hơn 100 năm tuổi với khu ẩm thực truyền thống và trục phố đi bộ sầm uất bậc nhất.", tip: "Mẹo: Buổi tối ghé Bến Bạch Đằng đi Waterbus (15.000đ) ngắm Landmark 81 rực sáng." },
+                    { id: 855, name: "Chung cư Cafe 42 Nguyễn Huệ", category: "cafe", tags: ["chill", "culture"], lat: 10.7738, lon: 106.7032, cost: 65000, duration: 75, open: 8, close: 22.5, indoor: true, desc: "Tòa chung cư cổ 9 tầng quy tụ hàng chục quán cafe và boutique thiết kế độc đáo nhìn xuống phố đi bộ.", tip: "Mẹo: Có thể đi bộ cầu thang xoắn cổ điển hoặc đi thang máy (3.000đ)." }
+                ]
+            },
+            cantho: {
+                name: "Cần Thơ (Miền Tây)", center: [10.0452, 105.7469],
+                aliases: ["cần thơ", "can tho", "miền tây", "cái răng"],
+                gifts: "Bánh tét lá cẩm Huỳnh Cẩm, Khô cá lóc đồng, Rượu mận Sáu Tia, Ca cao Mười Cương.",
+                clothes: "Áo bà ba hoặc trang phục thoáng mát đi chợ nổi sáng sớm, nón lá che nắng.",
+                pois: [
+                    { id: 861, name: "Chợ Nổi Cái Răng & Lò Hủ Tiếu Truyền Thống", category: "attraction", tags: ["culture", "food"], lat: 10.0038, lon: 105.7465, cost: 150000, duration: 150, open: 5, close: 10, indoor: false, desc: "Trải nghiệm văn hóa giao thương trên sông nước miền Tây, thưởng thức hủ tiếu và cà phê kho ngay trên ghe.", tip: "Mẹo: Nên xuất phát từ Bến Ninh Kiều lúc 5h30 sáng là lúc chợ nổi đông vui nhất." },
+                    { id: 862, name: "Nhà Cổ Bình Thủy", category: "attraction", tags: ["culture"], lat: 10.0685, lon: 105.7392, cost: 30000, duration: 75, open: 7.5, close: 17.5, indoor: true, desc: "Ngôi nhà cổ năm gian hai mái xây từ năm 1870 của gia tộc họ Dương, bối cảnh phim 'Người Tình' nổi tiếng.", tip: "Mẹo: Vườn lan và kiến trúc Đông - Tây kết hợp rất mát mẻ." },
+                    { id: 863, name: "Lẩu Mắm Dạ Lý / Bánh Xèo Mười Xiềm", category: "food", tags: ["food"], lat: 10.0252, lon: 105.7615, cost: 160000, duration: 80, open: 9.5, close: 22, indoor: true, desc: "Đặc sản lẩu mắm cá linh, cá sặc thơm nồng ăn kèm hơn 30 loại rau đồng miền Tây (bông điên điển, bông súng).", tip: "Món phải thử: Bánh xèo củ hủ dừa và ốc nướng tiêu xanh." },
+                    { id: 864, name: "Làng Du lịch Sinh thái Mỹ Khánh / Cồn Sơn", category: "attraction", tags: ["nature", "chill"], lat: 10.0112, lon: 105.7125, cost: 100000, duration: 120, open: 7.5, close: 17.5, indoor: false, desc: "Miệt vườn trái cây trĩu quả bốn mùa, xem cá lóc bay và tự tay làm bánh dân gian Nam Bộ.", tip: "Mẹo: Thưởng thức trái cây tươi hái tại vườn chôm chôm, măng cụt, sầu riêng." },
+                    { id: 865, name: "Bến Ninh Kiều & Cầu Đi Bộ Hoa Sen Về Đêm", category: "attraction", tags: ["chill", "culture"], lat: 10.0332, lon: 105.7882, cost: 0, duration: 75, open: 6, close: 23, indoor: false, desc: "Biểu tượng xứ Tây Đô bên ngã ba sông Hậu và sông Cần Thơ, lung linh ánh đèn về đêm.", tip: "Mẹo: Lên du thuyền Cần Thơ nghe đờn ca tài tử Nam Bộ lúc 19h30." }
+                ]
+            },
+            phuquoc: {
+                name: "Phú Quốc", center: [10.2289, 103.9672],
+                aliases: ["phú quốc", "phu quoc", "kiên giang", "đảo ngọc"],
+                gifts: "Nước mắm Phú Quốc 43 độ đạm, Hồ tiêu ngào đường, Rượu sim rừng, Ngọc trai.",
+                clothes: "Đồ bơi biển Bãi Sao, váy maxi chụp hoàng hôn Sunset Sanato và Thị trấn Hoàng Hôn.",
+                pois: [
+                    { id: 871, name: "Grand World Phú Quốc (Thành phố Không Ngủ)", category: "attraction", tags: ["culture", "chill"], lat: 10.3265, lon: 103.8582, cost: 0, duration: 150, open: 7, close: 23.5, indoor: false, desc: "Dạo thuyền trên dòng sông Venice thu nhỏ, công trình Huyền Thoại Tre từ 42.000 cây tầm vông và show Tinh Hoa Việt Nam.", tip: "Mẹo: Xem nhạc nước miễn phí trên hồ Tình Yêu lúc 21h30 hàng đêm." },
+                    { id: 872, name: "Bún Quậy Kiến Xây (Dương Đông)", category: "food", tags: ["food"], lat: 10.2215, lon: 103.9592, cost: 75000, duration: 60, open: 7, close: 22, indoor: true, desc: "Món bún tươi ép trực tiếp vào nồi nước luộc sôi, quết chả tôm, chả cá tươi và mực trứng tại tô.", tip: "Mẹo: Tự pha chén muối ớt tắc đường đánh sệt chính là linh hồn của món ăn." },
+                    { id: 873, name: "Bãi Sao & Thị Trấn Hoàng Hôn (Sunset Town)", category: "attraction", tags: ["nature", "chill"], lat: 10.0552, lon: 104.0352, cost: 100000, duration: 150, open: 7, close: 22, indoor: false, desc: "Bãi biển cát trắng mịn hình cánh cung và thị trấn Địa Trung Hải rực rỡ với Cầu Hôn (Kiss Bridge).", tip: "Mẹo: Có thể đi cáp treo 3 dây dài nhất thế giới từ An Thới ra đảo Hòn Thơm." },
+                    { id: 874, name: "Làng Chài Hàm Ninh & Ghẹ Hấp Tươi Sống", category: "food", tags: ["food", "culture"], lat: 10.1815, lon: 104.0452, cost: 250000, duration: 90, open: 8, close: 21.5, indoor: true, desc: "Làng chài cổ dưới chân núi Hàm Ninh nổi tiếng với ghẹ Hàm Ninh thịt chắc ngọt và gỏi cá trích.", tip: "Món phải thử: Ghẹ hấp chấm muối tiêu chanh và gỏi cá trích cuốn dừa nạo." },
+                    { id: 875, name: "Chuồn Chuồn Bistro & Sky Bar (Đồi Sao Mai)", category: "cafe", tags: ["chill", "nature"], lat: 10.2145, lon: 103.9685, cost: 85000, duration: 80, open: 7.5, close: 22.5, indoor: true, desc: "Quán cafe trên đỉnh đồi cao nhất thị trấn Dương Đông, ôm trọn tầm nhìn biển và toàn cảnh đảo Ngọc.", tip: "Mẹo: Đặt bàn khu ban công gỗ lúc 17h00 để săn hoàng hôn biển Phú Quốc." }
+                ]
+            }
+        };
+
+
+        // ============================================================================
+        // 1B. MỞ RỘNG CƠ SỞ DỮ LIỆU
+        // Giá và giờ hoạt động là dữ liệu tham khảo, không phải dữ liệu thời gian thực.
+        const makePoi = (id, name, category, tags, lat, lon, cost, duration, open, close, indoor, desc, tip) => ({
+            id, name, category, tags, lat, lon, cost, duration, open, close, indoor, desc, tip,
+            priceStatus: "estimated",
+            priceNote: "Chi phí tham khảo/người; cần xác nhận lại với đơn vị cung cấp."
+        });
+
+        Object.assign(VIETNAM_POIS, {
+            caobang: {
+                name: "Cao Bằng", center: [22.6667, 106.2500],
+                aliases: ["cao bằng", "cao bang", "thác bản giốc", "ban gioc"],
+                gifts: "Hạt dẻ Trùng Khánh, miến dong, lạp sườn hun khói, bánh khảo.",
+                clothes: "Giày chống trượt, áo khoác mỏng và áo mưa; thời tiết vùng núi thay đổi nhanh.",
+                pois: [
+                    makePoi(9001, "Thác Bản Giốc", "attraction", ["nature", "chill"], 22.8536, 106.7220, 45000, 120, 7, 17, false, "Thác nước nhiều tầng trên dòng Quây Sơn, giữa khung cảnh núi đá vôi.", "Kiểm tra thời tiết và quy định tham quan trước khi đi."),
+                    makePoi(9002, "Động Ngườm Ngao", "attraction", ["nature", "culture"], 22.8465, 106.7230, 45000, 75, 7, 17, true, "Hang động đá vôi với nhiều khối nhũ đá và khoang hang rộng.", "Mang giày đế bám tốt; đi theo lối tham quan được hướng dẫn."),
+                    makePoi(9003, "Khu di tích Pác Bó", "attraction", ["culture", "nature"], 22.9990, 106.0000, 25000, 100, 7, 17, false, "Quần thể di tích lịch sử gắn với suối Lê-nin và núi Các Mác.", "Dành thời gian đi bộ và giữ gìn cảnh quan."),
+                    makePoi(9004, "Mắt Thần Núi (Núi Thủng)", "attraction", ["nature", "chill"], 22.7420, 106.1800, 30000, 90, 6, 18, false, "Thung lũng rộng với núi đá có hố xuyên tự nhiên tạo thành điểm ngắm cảnh.", "Đường vào có thể khó đi sau mưa; hỏi người địa phương trước khi đi.")
+                ]
+            },
+            tuyhoa: {
+                name: "Tuy Hòa - Phú Yên", center: [13.0955, 109.3200],
+                aliases: ["phú yên", "phu yen", "tuy hòa", "tuy hoa", "gành đá đĩa"],
+                gifts: "Bò một nắng, muối kiến vàng, bánh tráng Hòa Đa, nước mắm Gành Đỏ.",
+                clothes: "Trang phục chống nắng, giày đi bộ và dép phù hợp khi tham quan bãi đá.",
+                pois: [
+                    makePoi(9011, "Gành Đá Đĩa", "attraction", ["nature", "culture"], 13.0200, 109.4000, 40000, 75, 6, 18, false, "Danh thắng ven biển nổi bật với các cột đá bazan xếp thành tầng độc đáo.", "Tránh leo lên phiến đá trơn khi sóng lớn."),
+                    makePoi(9012, "Tháp Nghinh Phong", "attraction", ["culture", "chill"], 13.0830, 109.3200, 0, 45, 0, 24, false, "Công trình kiến trúc biểu tượng bên quảng trường ven biển Tuy Hòa.", "Có thể ghé sáng sớm hoặc chiều muộn để tránh nắng."),
+                    makePoi(9013, "Bãi Xép - Gành Ông", "attraction", ["nature", "chill"], 13.1200, 109.3300, 20000, 90, 6, 18, false, "Bãi biển và đồi cỏ nhìn ra biển, được biết đến qua bối cảnh phim Việt Nam.", "Không đứng sát mép vách và chú ý biển báo."),
+                    makePoi(9014, "Mũi Điện - Hải đăng Đại Lãnh", "attraction", ["nature"], 12.8800, 109.4600, 30000, 100, 5, 17, false, "Mũi đất hướng ra biển với hải đăng và cung đường ven biển.", "Kiểm tra thời tiết, mang nước uống và tuân thủ khu vực hạn chế.")
+                ]
+            },
+            buonmathuot: {
+                name: "Buôn Ma Thuột - Đắk Lắk", center: [12.6667, 108.0500],
+                aliases: ["buôn ma thuột", "buon ma thuot", "đắk lắk", "dak lak", "bản đôn"],
+                gifts: "Cà phê Buôn Ma Thuột, ca cao, mật ong, hạt mắc ca.",
+                clothes: "Quần áo thoáng mát, giày đi bộ; mang áo khoác nhẹ khi đi thác hoặc rừng.",
+                pois: [
+                    makePoi(9021, "Bảo tàng Thế giới Cà phê", "attraction", ["culture", "chill"], 12.6800, 108.0500, 75000, 90, 8, 17, true, "Không gian trưng bày về văn hóa cà phê và kiến trúc lấy cảm hứng từ nhà dài Tây Nguyên.", "Kiểm tra lịch trưng bày và giá vé theo thời điểm."),
+                    makePoi(9022, "Buôn Đôn - Cầu treo", "attraction", ["culture", "nature"], 12.9500, 107.7800, 40000, 120, 7, 17, false, "Khu du lịch gắn với văn hóa buôn làng và cảnh quan sông Sêrêpốk.", "Tôn trọng động vật và tập quán cộng đồng địa phương."),
+                    makePoi(9023, "Thác Dray Nur", "attraction", ["nature"], 12.5200, 108.0000, 30000, 100, 7, 17, false, "Thác nước lớn trên hệ thống sông Sêrêpốk, nổi bật với màn nước rộng.", "Không bơi tại vùng nước xoáy hoặc nơi có biển cảnh báo."),
+                    makePoi(9024, "Hồ Lắk", "attraction", ["nature", "chill", "culture"], 12.4500, 108.1800, 50000, 120, 6, 18, false, "Hồ nước ngọt giữa cảnh quan núi rừng, gắn với đời sống các buôn làng.", "Hỏi giá dịch vụ thuyền và trải nghiệm trước khi sử dụng.")
+                ]
+            },
+            condao: {
+                name: "Côn Đảo", center: [8.6833, 106.6000],
+                aliases: ["côn đảo", "con dao"],
+                gifts: "Hạt bàng rang, mứt hạt bàng và hải sản khô.",
+                clothes: "Đồ thoáng mát, đồ bơi, giày đi bộ; chuẩn bị đồ chống nắng.",
+                pois: [
+                    makePoi(9031, "Nhà tù Côn Đảo", "attraction", ["culture"], 8.6900, 106.6100, 50000, 100, 7, 17, true, "Hệ thống di tích lịch sử ghi dấu một giai đoạn đặc biệt trong lịch sử Việt Nam.", "Tham quan trang nghiêm và tuân thủ hướng dẫn tại di tích."),
+                    makePoi(9032, "Nghĩa trang Hàng Dương", "attraction", ["culture"], 8.6900, 106.6200, 0, 60, 0, 24, false, "Địa điểm tưởng niệm các anh hùng liệt sĩ và những người đã hy sinh tại Côn Đảo.", "Giữ không gian yên tĩnh, trang phục lịch sự."),
+                    makePoi(9033, "Bãi Đầm Trầu", "attraction", ["nature", "chill"], 8.7000, 106.6200, 0, 120, 6, 18, false, "Bãi biển có bờ cát vàng và cảnh quan tự nhiên gần sân bay Côn Đảo.", "Theo dõi điều kiện sóng biển và biển báo an toàn."),
+                    makePoi(9034, "Vườn quốc gia Côn Đảo", "attraction", ["nature"], 8.6800, 106.6300, 60000, 150, 7, 17, false, "Khu bảo tồn hệ sinh thái rừng và biển với nhiều tuyến khám phá thiên nhiên.", "Một số tuyến cần đăng ký hoặc có hướng dẫn; kiểm tra quy định trước khi đi.")
+                ]
+            },
+            haiphong: {
+                name: "Hải Phòng - Cát Bà", center: [20.8449, 106.6881],
+                aliases: ["hải phòng", "hai phong", "cát bà", "cat ba", "đồ sơn"],
+                gifts: "Bánh đa cua đóng gói, nước mắm Cát Hải và hải sản khô.",
+                clothes: "Đồ thoáng mát, giày đi bộ; đồ bơi nếu tham quan biển đảo.",
+                pois: [
+                    makePoi(9041, "Quần đảo Cát Bà", "attraction", ["nature", "chill"], 20.8000, 107.0000, 80000, 180, 6, 18, false, "Quần đảo với vịnh biển, bãi tắm và cảnh quan núi đá vôi.", "Kiểm tra lịch phà/cáp treo và thời tiết trước khi khởi hành."),
+                    makePoi(9042, "Vịnh Lan Hạ", "attraction", ["nature"], 20.7300, 107.0500, 250000, 180, 7, 17, false, "Vịnh có nhiều đảo đá và vùng nước kín, thường được khám phá bằng tàu hoặc kayak.", "Giá tour và tuyến tham quan thay đổi theo đơn vị tổ chức."),
+                    makePoi(9043, "Pháo đài Thần Công", "attraction", ["culture", "chill"], 20.7200, 107.0500, 40000, 75, 7, 17, false, "Điểm cao trên đảo Cát Bà có tầm nhìn ra vịnh và các dãy núi đá.", "Đường lên có dốc; mang giày phù hợp."),
+                    makePoi(9044, "Bánh đa cua Hải Phòng", "food", ["food"], 20.8440, 106.7000, 60000, 60, 6, 21, true, "Món ăn đặc trưng với bánh đa đỏ, riêu cua và rau ăn kèm.", "Mức giá tùy quán và phần ăn.")
+                ]
+            },
+            thanhhoa: {
+                name: "Thanh Hóa - Sầm Sơn", center: [19.8067, 105.7764],
+                aliases: ["thanh hóa", "thanh hoa", "sầm sơn", "sam son", "pù luông"],
+                gifts: "Nem chua Thanh Hóa, chè lam, mắm tép và hải sản khô.",
+                clothes: "Đồ biển, dép chống trượt; đi Pù Luông nên mang giày đi bộ và áo khoác nhẹ.",
+                pois: [
+                    makePoi(9051, "Biển Sầm Sơn", "attraction", ["nature", "chill"], 19.7400, 105.9000, 0, 120, 5, 19, false, "Bãi biển du lịch nổi tiếng với bờ cát dài và nhiều dịch vụ ven biển.", "Hỏi giá dịch vụ trước khi sử dụng và tắm tại khu vực có cứu hộ."),
+                    makePoi(9052, "Thành Nhà Hồ", "attraction", ["culture"], 20.0750, 105.6000, 40000, 90, 7, 17, false, "Di sản kiến trúc thành đá có giá trị lịch sử và kỹ thuật xây dựng đặc biệt.", "Nên tìm hiểu trước về lịch sử di tích."),
+                    makePoi(9053, "Khu bảo tồn thiên nhiên Pù Luông", "attraction", ["nature", "chill"], 20.4500, 105.1500, 50000, 180, 6, 18, false, "Vùng núi với ruộng bậc thang, bản làng và cảnh quan rừng núi.", "Đường đèo có đoạn hẹp; kiểm tra thời tiết và phương tiện."),
+                    makePoi(9054, "Suối cá thần Cẩm Lương", "attraction", ["nature", "culture"], 20.2500, 105.3500, 20000, 60, 7, 17, false, "Điểm tham quan gắn với dòng suối và câu chuyện dân gian địa phương.", "Không cho cá ăn hoặc tác động đến môi trường suối.")
+                ]
+            },
+            angiang: {
+                name: "Châu Đốc - An Giang", center: [10.7000, 105.1167],
+                aliases: ["an giang", "châu đốc", "chau doc", "núi sam", "trà sư"],
+                gifts: "Mắm Châu Đốc, đường thốt nốt, khô cá và tung lò mò.",
+                clothes: "Trang phục lịch sự khi vào nơi thờ tự; quần áo thoáng mát khi đi rừng tràm.",
+                pois: [
+                    makePoi(9061, "Miếu Bà Chúa Xứ Núi Sam", "attraction", ["culture"], 10.6800, 105.0800, 0, 90, 5, 21, true, "Địa điểm tín ngưỡng nổi tiếng ở khu vực Núi Sam.", "Ăn mặc lịch sự và tìm hiểu quy định tại chỗ."),
+                    makePoi(9062, "Rừng tràm Trà Sư", "attraction", ["nature"], 10.5700, 105.0200, 100000, 120, 7, 17, false, "Khu sinh thái rừng tràm với tuyến tham quan bằng xuồng qua thảm bèo xanh.", "Giá vé và dịch vụ xuồng có thể thay đổi theo mùa."),
+                    makePoi(9063, "Núi Cấm (Thiên Cấm Sơn)", "attraction", ["nature", "culture"], 10.5100, 104.9900, 150000, 180, 6, 17, false, "Ngọn núi nổi bật của vùng Thất Sơn với cảnh quan và các điểm tham quan tâm linh.", "Kiểm tra giá cáp treo/xe trung chuyển trước khi đi."),
+                    makePoi(9064, "Làng Chăm Châu Giang", "attraction", ["culture"], 10.7100, 105.1200, 0, 75, 7, 17, false, "Không gian văn hóa cộng đồng Chăm với kiến trúc và nghề thủ công truyền thống.", "Tôn trọng phong tục, xin phép trước khi chụp ảnh.")
+                ]
+            },
+            quangninh: {
+                name: "Quảng Ninh - Hạ Long", center: [20.9500, 107.0800],
+                aliases: ["quảng ninh", "quang ninh", "yên tử", "yen tu", "cô tô", "co to"],
+                gifts: "Chả mực Hạ Long, sá sùng, ruốc tôm và ngọc trai nuôi.",
+                clothes: "Giày đế bám khi leo núi; áo khoác nhẹ khi đi tàu và đồ chống nắng.",
+                pois: [
+                    makePoi(9071, "Yên Tử", "attraction", ["nature", "culture"], 21.1600, 106.7000, 40000, 180, 6, 17, false, "Quần thể danh thắng và di tích Phật giáo trên núi Yên Tử.", "Kiểm tra hoạt động cáp treo và tình trạng tuyến đi bộ theo mùa."),
+                    makePoi(9072, "Đảo Cô Tô", "attraction", ["nature", "chill"], 20.9800, 107.7600, 0, 180, 6, 18, false, "Đảo biển với bãi cát, làng chài và cung đường ven biển.", "Đặt vé tàu theo lịch chính thức; chuyến có thể đổi do thời tiết."),
+                    makePoi(9073, "Bảo tàng Quảng Ninh", "attraction", ["culture"], 20.9500, 107.0800, 40000, 90, 8, 17, true, "Bảo tàng có kiến trúc mặt ngoài đen đặc trưng và trưng bày về lịch sử, văn hóa, ngành than.", "Kiểm tra ngày nghỉ và giá vé trước khi đến."),
+                    makePoi(9074, "Chả mực Hạ Long", "food", ["food"], 20.9500, 107.0800, 100000, 60, 7, 21, true, "Đặc sản chả mực giã tay thường ăn cùng xôi trắng hoặc bánh cuốn.", "Giá tùy cửa hàng và trọng lượng; hỏi rõ giá theo kg.")
+                ]
+            }
+        });
+
+
+        // Additional offline reference POIs; coordinates and costs are approximate.
+        const extraPOIs = {"quangbinh": [["Hang Tối", 17.568, 106.232, "a", 450000], ["Bãi biển Bảo Ninh", 17.46, 106.64, "a", 0], ["Chợ Đồng Hới", 17.466, 106.625, "f", 60000], ["Nhà thờ Tam Tòa", 17.477, 106.625, "a", 0]], "sapa": [["Núi Hàm Rồng", 22.335, 103.846, "a", 70000], ["Thác Bạc", 22.362, 103.777, "a", 20000], ["Thác Tình Yêu", 22.349, 103.769, "a", 70000], ["Chợ Sa Pa", 22.34, 103.85, "f", 60000]], "dalat": [["Ga Đà Lạt", 11.942, 108.454, "a", 10000], ["Crazy House", 11.934, 108.431, "a", 80000], ["Chợ Đà Lạt", 11.942, 108.437, "f", 70000], ["Vườn hoa thành phố", 11.951, 108.45, "a", 100000], ["Thác Datanla", 11.902, 108.449, "a", 50000]], "danang": [["Cầu Rồng", 16.061, 108.227, "a", 0], ["Chợ Hàn", 16.068, 108.224, "f", 60000], ["Chợ Cồn", 16.067, 108.214, "f", 60000], ["Bãi biển An Bàng", 15.914, 108.339, "a", 0], ["Làng gốm Thanh Hà", 15.878, 108.298, "a", 35000]], "hanoi": [["Bảo tàng Dân tộc học Việt Nam", 21.04, 105.798, "a", 40000], ["Nhà tù Hỏa Lò", 21.025, 105.846, "a", 50000], ["Hồ Tây", 21.055, 105.82, "a", 0], ["Chợ Đồng Xuân", 21.038, 105.85, "f", 60000], ["Chùa Trấn Quốc", 21.047, 105.837, "a", 0]], "hagiang": [["Làng văn hóa Lũng Cẩm", 23.245, 105.22, "a", 30000], ["Dốc Thẩm Mã", 23.22, 105.18, "a", 0], ["Chợ Đồng Văn", 23.277, 105.362, "f", 60000], ["Rừng thông Yên Minh", 23.11, 105.13, "a", 0]], "halong": [["Bãi biển Bãi Cháy", 20.95, 107.045, "a", 0], ["Chợ Hạ Long I", 20.95, 107.085, "f", 80000], ["Núi Bài Thơ (khu vực chân núi)", 20.95, 107.077, "a", 0], ["Công viên hoa Hạ Long", 20.95, 107.09, "a", 0]], "ninhbinh": [["Tam Cốc", 20.216, 105.938, "a", 250000], ["Chùa Bích Động", 20.218, 105.912, "a", 0], ["Chùa Bái Đính", 20.276, 105.865, "a", 100000], ["Đầm Vân Long", 20.36, 105.86, "a", 100000], ["Chợ Rồng Ninh Bình", 20.25, 105.976, "f", 60000]], "mocchau": [["Hang Dơi", 20.85, 104.64, "a", 20000], ["Mộc Châu Island", 20.81, 104.59, "a", 150000], ["Thác Chiềng Khoa", 20.82, 104.78, "a", 30000], ["Chợ Mộc Châu", 20.85, 104.64, "f", 60000]], "hue": [["Lăng Tự Đức", 16.433, 107.566, "a", 150000], ["Lăng Minh Mạng", 16.376, 107.581, "a", 150000], ["Chợ Đông Ba", 16.473, 107.588, "f", 60000], ["Cầu Trường Tiền", 16.468, 107.59, "a", 0], ["Bảo tàng Cổ vật Cung đình Huế", 16.473, 107.58, "a", 50000]], "quynhon": [["Bãi biển Quy Nhơn", 13.77, 109.23, "a", 0], ["Tháp Bánh Ít", 13.88, 109.13, "a", 30000], ["Chùa Thiên Hưng", 13.89, 109.12, "a", 0], ["Chợ Đầm Quy Nhơn", 13.78, 109.23, "f", 60000]], "nhatrang": [["Chùa Long Sơn", 12.251, 109.18, "a", 0], ["Hòn Chồng", 12.273, 109.207, "a", 30000], ["Chợ Đầm", 12.253, 109.193, "f", 60000], ["Nhà thờ Núi", 12.247, 109.189, "a", 0], ["I-Resort", 12.275, 109.175, "a", 200000]], "muine": [["Tháp Pô Sah Inư", 10.94, 108.15, "a", 20000], ["Đồi Cát Bay", 10.95, 108.3, "a", 0], ["Dinh Vạn Thủy Tú", 10.92, 108.1, "a", 15000], ["Chợ Phan Thiết", 10.93, 108.1, "f", 60000]], "vungtau": [["Bãi Sau", 10.34, 107.09, "a", 0], ["Bãi Trước", 10.345, 107.073, "a", 0], ["Thích Ca Phật Đài", 10.38, 107.07, "a", 0], ["Chợ Xóm Lưới", 10.34, 107.08, "f", 120000]], "tphcm": [["Bảo tàng Chứng tích Chiến tranh", 10.779, 106.692, "a", 40000], ["Bảo tàng Mỹ thuật", 10.769, 106.699, "a", 30000], ["Thảo Cầm Viên", 10.788, 106.705, "a", 60000], ["Chợ Bình Tây", 10.75, 106.65, "f", 60000], ["Bến Bạch Đằng", 10.775, 106.707, "a", 0]], "cantho": [["Thiền viện Trúc Lâm Phương Nam", 10.0, 105.71, "a", 0], ["Chùa Ông", 10.034, 105.787, "a", 0], ["Bảo tàng Cần Thơ", 10.035, 105.785, "a", 0], ["Chợ đêm Tây Đô", 10.033, 105.787, "f", 70000]], "phuquoc": [["Dinh Cậu", 10.217, 103.957, "a", 0], ["Chợ đêm Phú Quốc", 10.216, 103.96, "f", 100000], ["Nhà tù Phú Quốc", 10.045, 104.017, "a", 0], ["Bãi Ông Lang", 10.26, 103.94, "a", 0], ["Vinpearl Safari", 10.34, 103.9, "a", 650000]], "caobang": [["Làng đá Khuổi Ky", 22.85, 106.72, "a", 0], ["Làng rèn Phúc Sen", 22.69, 106.44, "a", 0], ["Chợ trung tâm Cao Bằng", 22.67, 106.26, "f", 60000], ["Hồ Thang Hen", 22.76, 106.28, "a", 30000]], "tuyhoa": [["Nhà thờ Mằng Lăng", 13.32, 109.22, "a", 0], ["Đầm Ô Loan", 13.29, 109.29, "a", 0], ["Tháp Nhạn", 13.087, 109.31, "a", 0], ["Chợ Tuy Hòa", 13.09, 109.31, "f", 60000]], "buonmathuot": [["Buôn Ako Dhong", 12.69, 108.05, "a", 0], ["Bảo tàng Đắk Lắk", 12.67, 108.04, "a", 30000], ["Chợ Buôn Ma Thuột", 12.67, 108.05, "f", 60000], ["Chùa Sắc Tứ Khải Đoan", 12.67, 108.04, "a", 0]], "condao": [["Bãi Đầm Trầu", 8.73, 106.63, "a", 0], ["Chùa Núi Một", 8.67, 106.6, "a", 0], ["Chợ Côn Đảo", 8.69, 106.61, "f", 80000], ["Bãi An Hải", 8.68, 106.6, "a", 0]], "haiphong": [["Nhà hát lớn Hải Phòng", 20.856, 106.682, "a", 0], ["Chợ Cát Bi", 20.82, 106.72, "f", 60000], ["Vườn quốc gia Cát Bà", 20.8, 107.0, "a", 80000], ["Bãi Cát Cò", 20.72, 107.05, "a", 0]], "thanhhoa": [["Đền Độc Cước", 19.73, 105.9, "a", 0], ["Khu di tích Lam Kinh", 19.91, 105.4, "a", 30000], ["Chợ Vườn Hoa", 19.8, 105.78, "f", 60000], ["Bản Đôn Pù Luông", 20.47, 105.14, "a", 0]], "angiang": [["Chợ Châu Đốc", 10.71, 105.12, "f", 60000], ["Chùa Hang", 10.68, 105.07, "a", 0], ["Hồ Tà Pạ", 10.4, 105.0, "a", 0], ["Chùa Tây An", 10.68, 105.08, "a", 0]], "quangninh": [["Chùa Ba Vàng", 21.05, 106.76, "a", 0], ["Bãi biển Hồng Vàn", 21.0, 107.78, "a", 0], ["Hải đăng Cô Tô", 20.99, 107.77, "a", 0], ["Chợ Cái Rồng", 21.05, 107.43, "f", 80000]]};
+        let extraId = 20000;
+        Object.entries(extraPOIs).forEach(([key, entries]) => {
+            entries.forEach(([name,lat,lon,type,cost]) => {
+                const food = type === 'f';
+                const indoor = food || /Bảo tàng|Nhà tù|Crazy House/.test(name);
+                VIETNAM_POIS[key].pois.push(makePoi(extraId++, name, food?'food':'attraction', food?['food']:['nature','culture','chill'],lat,lon,cost,food?50:75,7,food?20:17,indoor,food?'Khám phá ẩm thực địa phương tại khu vực này.':'Điểm tham quan bổ sung để lựa chọn theo sở thích.', 'Tọa độ, giá và giờ chỉ tham khảo; kiểm tra trên bản đồ và với đơn vị cung cấp trước khi đi.'));
+            });
+        });
+        let activeCityData = null;
+        let planVariant = 0;
+        function alternativeOptions(dayIdx, poiIdx) {
+            const p = currentPlan[dayIdx][poiIdx];
+            const used = new Set(currentPlan.flat().map(x=>x.id));
+            const weather = document.getElementById('weather-mode').value;
+            return (activeCityData?.pois || []).filter(x=>!used.has(x.id)).sort((a,b)=>{
+                const score=x=> (x.category===p.category?100:0)+(x.tags.some(t=>activeTags.has(t))?20:0)+(weather==='rainy'&&x.indoor?30:0)-haversineKm(p.lat,p.lon,x.lat,x.lon);
+                return score(b)-score(a);
+            });
+        }
+        function replacePoi(dayIdx,poiIdx,id) {
+            const p=alternativeOptions(dayIdx,poiIdx).find(x=>String(x.id)===String(id));
+            if(!p)return;
+            currentPlan[dayIdx][poiIdx]=p;
+            currentPlan[dayIdx]=assignTimeSlots(currentPlan[dayIdx]);
+            clearRoadRoute(); closeDirections(); renderItinerary(activeCityData); fitAllMarkers();
+        }
+        function escapeOption(v){return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+        // Chuẩn hóa metadata giá cho cả dữ liệu gốc và dữ liệu mở rộng.
+        Object.values(VIETNAM_POIS).forEach(city => city.pois.forEach(poi => {
+            if (!poi.priceStatus) poi.priceStatus = "estimated";
+            if (!poi.priceNote) poi.priceNote = "Giá tham khảo, nên xác nhận lại trước chuyến đi.";
+        }));
+
+        // 2. BIẾN TOÀN CỤC & QUẢN LÝ TRẠNG THÁI
+        // ============================================================================
+        let currentPlan = [];
+        let activeTags = new Set(["nature", "food", "culture", "chill"]);
+        let mapState = {
+            lat: 17.5080,
+            lon: 106.5020,
+            zoom: 11,
+            userLocation: null,
+            dragging: false,
+            startX: 0,
+            startY: 0
+        };
+        let dragSrcInfo = null;
+        let currentCustomDestData = null;
+        let roadRoute = null;
+        let lastDirectionsTarget = null;
+        const DAY_COLORS = ["#059669", "#2563eb", "#7c3aed"];
+
+        // ============================================================================
+        // 3. QUẢN LÝ ĐA API KEY & CỔNG TRÍ TUỆ NHÂN TẠO (MULTI-AI HUB)
+        // ============================================================================
+        const AI_BACKEND = "https://viettravel-ai.vinhtruong2k005.workers.dev";
+        function loadSavedKeys() {
+            try { syncAiSelector(localStorage.getItem("vt_active_provider") || "free_gpt"); } catch (_) { syncAiSelector("free_gpt"); }
+        }
+
+        function syncAiSelector(val) {
+            if (!["free_gpt", "deepseek", "groq", "offline"].includes(val)) val = "free_gpt";
+            const topSel = document.getElementById("active-ai-provider");
+            const chatSel = document.getElementById("chat-ai-selector");
+            if (topSel && topSel.value !== val) topSel.value = val;
+            if (chatSel && chatSel.value !== val) chatSel.value = val;
+            try { localStorage.setItem("vt_active_provider", val); } catch (_) {}
+        }
+
+        function toggleApiModal() {
+            document.getElementById("api-modal").classList.toggle("show");
+        }
+
+        // Giới hạn thời gian chờ: tránh giao diện bị treo khi model miễn phí quá tải.
+        async function fetchAI(url, options = {}, timeoutMs = 45000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } catch (err) {
+                if (err.name === "AbortError") {
+                    throw new Error(`Máy chủ AI không phản hồi sau ${Math.round(timeoutMs/1000)} giây. Model miễn phí có thể đang quá tải; hãy thử lại sau hoặc đổi model.`);
+                }
+                if (err instanceof TypeError) {
+                    throw new Error("Không kết nối được máy chủ AI (mạng, CORS hoặc trình duyệt chặn yêu cầu). Hãy thử mở trang bằng localhost hoặc kiểm tra mạng.");
+                }
+                throw err;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function testProviderKey(provider) {
+            const el = document.getElementById(`status-${provider}`);
+            el.textContent = "Đang kiểm tra...";
+            try { await callUnifiedAI("Trả lời ngắn: Kết nối thành công!", provider); el.textContent = "✅ Kết nối thành công"; }
+            catch(e) { el.textContent = "❌ " + e.message; }
+        }
+
+        // Chỉ sử dụng nhà cung cấp được chọn, không âm thầm dùng API đã ẩn.
+        async function callAIWithFreeFallback(promptText, selectedProvider = null) {
+            const provider = selectedProvider || document.getElementById("active-ai-provider").value;
+            return await callUnifiedAI(promptText, provider);
+        }
+
+        // HÀM GỌI AI ĐA NỀN TẢNG (TỰ ĐỘNG CHUYỂN ĐỔI & FALLBACK AN TOÀN)
+        async function callUnifiedAI(promptText, forceProvider = null) {
+            const provider = forceProvider || document.getElementById("active-ai-provider").value;
+            const systemPrompt = "Bạn là Chuyên gia Quy hoạch Du lịch Bản địa Việt Nam thông minh. Hãy trả lời bằng tiếng Việt súc tích, thực tế, có giá tham khảo rõ ràng.";
+
+            // 1. Cổng AI Miễn phí Không Cần Key (Pollinations OpenAI-compatible)
+            if (provider.startsWith("free_")) {
+                const modelMap = {
+                    free_gpt: "openai",
+                    free_deepseek: "deepseek",
+                    free_llama: "llama"
+                };
+                const res = await fetchAI("https://text.pollinations.ai/openai", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: modelMap[provider] || "openai",
+                        messages: [
+                            { role: "system", content: systemPrompt },
+                            { role: "user", content: promptText }
+                        ],
+                        temperature: 0.7
+                    })
+                });
+                if (!res.ok) throw new Error(`Pollinations HTTP ${res.status}`);
+                const data = await res.json();
+                return data.choices?.[0]?.message?.content || "Không nhận được phản hồi.";
+            }
+
+            if (provider === "groq" || provider === "deepseek") {
+                if (AI_BACKEND.includes("YOUR-WORKER")) throw new Error("Quản trị viên chưa cấu hình máy chủ AI.");
+                const res = await fetchAI(AI_BACKEND + "/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({provider,prompt:promptText})});
+                const data = await res.json().catch(()=>({}));
+                if (!res.ok || !data.answer) throw new Error(data.error || "Máy chủ AI chưa phản hồi.");
+                return data.answer;
+            }
+
+            // 3. Google Gemini API
+            if (provider === "gemini") {
+                const key = localStorage.getItem("vt_key_gemini") || document.getElementById("key-gemini").value.trim();
+                if (!key) throw new Error("Chưa nhập khóa bổ sung trong mục Lời chào.");
+                const models = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+                let lastErr = "";
+                for (const m of models) {
+                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${key}`;
+                    const res = await fetchAI(url, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            contents: [{ parts: [{ text: `${systemPrompt}\n\nYêu cầu: ${promptText}` }] }]
+                        })
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                        return data.candidates[0].content.parts[0].text;
+                    }
+                    lastErr = data.error?.message || `HTTP ${res.status}`;
+                }
+                throw new Error(`Gemini không gọi được các model hiện hành. Hãy kiểm tra API key/quyền truy cập trong Google AI Studio. Chi tiết: ${lastErr}`);
+            }
+
+            // 4. OpenRouter API
+            if (provider === "openrouter") {
+                const key = document.getElementById("key-openrouter").value.trim() || localStorage.getItem("vt_key_openrouter") || "";
+                if (!key) throw new Error("Chưa nhập OpenRouter API Key.");
+                const res = await fetchAI("https://openrouter.ai/api/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${key}`
+                    },
+                    body: JSON.stringify({
+                        model: "xingchen-agi/xing4.0-29b-a4b:free",
+                        messages: [
+                            { role: "system", content: systemPrompt + "\nTra loi bang tieng Viet that ngan gon, uu tien 2-4 cau hoac 3 y chinh, khong viet lan man." },
+                            { role: "user", content: promptText }
+                        ],
+                        max_tokens: promptText.includes("Kết nối thành công!") ? 24 : 180
+                    })
+                }, promptText.includes("Kết nối thành công!") ? 18000 : 30000);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error?.message || `Lỗi OpenRouter HTTP ${res.status}`);
+                return data.choices?.[0]?.message?.content || "OpenRouter không trả về nội dung.";
+            }
+
+            // 5. OpenAI Chính hãng
+            if (provider === "openai") {
+                const key = localStorage.getItem("vt_key_openai") || document.getElementById("key-openai").value.trim();
+                if (!key) throw new Error("Chưa nhập OpenAI API Key.");
+                const res = await fetchAI("https://api.openai.com/v1/chat/completions", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${key}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-4o-mini",
+                        messages: [
+                            { role: "system", content: systemPrompt },
+                            { role: "user", content: promptText }
+                        ]
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error?.message || "Lỗi OpenAI");
+                return data.choices[0].message.content;
+            }
+
+            throw new Error("Chế độ Offline");
+        }
+
+        // ============================================================================
+        // 4. THUẬT TOÁN QUY HOẠCH LỘ TRÌNH: K-MEANS CLUSTERING + 2-OPT TSP
+        // ============================================================================
+        function haversineKm(lat1, lon1, lat2, lon2) {
+            const R = 6371;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat / 2) ** 2 +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon / 2) ** 2;
+            return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        // Phân cụm địa lý K-Means theo số ngày
+        function kMeansCluster(pois, k) {
+            if (k <= 1 || pois.length <= k) return [pois];
+            let centroids = pois.slice(0, k).map(p => ({ lat: p.lat, lon: p.lon }));
+            let clusters = Array.from({ length: k }, () => []);
+
+            for (let iter = 0; iter < 12; iter++) {
+                clusters = Array.from({ length: k }, () => []);
+                pois.forEach(p => {
+                    let bestIdx = 0, minDist = Infinity;
+                    centroids.forEach((c, idx) => {
+                        const d = haversineKm(p.lat, p.lon, c.lat, c.lon);
+                        if (d < minDist) { minDist = d; bestIdx = idx; }
+                    });
+                    clusters[bestIdx].push(p);
+                });
+
+                // Đảm bảo không có ngày nào bị rỗng
+                clusters.forEach((cl, idx) => {
+                    if (cl.length === 0) {
+                        const largest = clusters.reduce((a, b) => a.length > b.length ? a : b);
+                        if (largest.length > 1) cl.push(largest.pop());
+                    }
+                });
+
+                centroids = clusters.map((cl, idx) => {
+                    if (cl.length === 0) return centroids[idx];
+                    const sumLat = cl.reduce((s, p) => s + p.lat, 0);
+                    const sumLon = cl.reduce((s, p) => s + p.lon, 0);
+                    return { lat: sumLat / cl.length, lon: sumLon / cl.length };
+                });
+            }
+            return clusters.filter(c => c.length > 0);
+        }
+
+        // Tối ưu thứ tự đi trong ngày bằng Nearest Neighbor + 2-Opt
+        function optimizeRoute2Opt(pois) {
+            if (pois.length <= 2) return [...pois];
+            let unvisited = [...pois];
+            let route = [unvisited.shift()];
+            while (unvisited.length > 0) {
+                let last = route[route.length - 1];
+                let bestIdx = 0, bestDist = Infinity;
+                unvisited.forEach((p, idx) => {
+                    const d = haversineKm(last.lat, last.lon, p.lat, p.lon);
+                    if (d < bestDist) { bestDist = d; bestIdx = idx; }
+                });
+                route.push(unvisited.splice(bestIdx, 1)[0]);
+            }
+
+            // Đảo cạnh 2-Opt khử đường chéo
+            let improved = true;
+            while (improved) {
+                improved = false;
+                for (let i = 0; i < route.length - 2; i++) {
+                    for (let j = i + 2; j < route.length; j++) {
+                        const d1 = haversineKm(route[i].lat, route[i].lon, route[i + 1].lat, route[i + 1].lon) +
+                                   (j + 1 < route.length ? haversineKm(route[j].lat, route[j].lon, route[j + 1].lat, route[j + 1].lon) : 0);
+                        const d2 = haversineKm(route[i].lat, route[i].lon, route[j].lat, route[j].lon) +
+                                   (j + 1 < route.length ? haversineKm(route[i + 1].lat, route[i + 1].lon, route[j + 1].lat, route[j + 1].lon) : 0);
+                        if (d2 + 0.01 < d1) {
+                            const reversed = route.slice(i + 1, j + 1).reverse();
+                            route.splice(i + 1, j - i, ...reversed);
+                            improved = true;
+                        }
+                    }
+                }
+            }
+            return route;
+        }
+
+        // Tính khung giờ thực tế trong ngày
+        function assignTimeSlots(dayPois) {
+            let currentHour = 8.0; // Xuất phát 8h00 sáng
+            return dayPois.map((poi, idx) => {
+                if (idx > 0) {
+                    const prev = dayPois[idx - 1];
+                    const dist = haversineKm(prev.lat, prev.lon, poi.lat, poi.lon);
+                    const travelHours = Math.max(0.25, dist / 30);
+                    currentHour += travelHours;
+                }
+                const startH = currentHour;
+                const endH = currentHour + (poi.duration || 75) / 60;
+                currentHour = endH;
+                return {
+                    ...poi,
+                    timeStr: `${formatHour(startH)} - ${formatHour(endH)}`
+                };
+            });
+        }
+
+        function formatHour(h) {
+            const hr = Math.floor(h) % 24;
+            const min = Math.round((h - Math.floor(h)) * 60);
+            return `${String(hr).padStart(2, '0')}:${String(min === 60 ? 59 : min).padStart(2, '0')}`;
+        }
+
+        function formatMoney(v) {
+            return Number(v || 0).toLocaleString("vi-VN") + " đ";
+        }
+
+        // ============================================================================
+        // 5. XỬ LÝ SỰ KIỆN GIAO DIỆN & TẠO LỊCH TRÌNH
+        // ============================================================================
+        function onDestinationChange() {
+            planVariant=0; activeCityData=null;
+            const dest = document.getElementById("destination").value;
+            const customBox = document.getElementById("custom-city-box");
+            if (dest === "custom") {
+                customBox.classList.remove("hidden");
+            } else {
+                customBox.classList.add("hidden");
+                currentCustomDestData = null;
+                generatePlan();
+            }
+        }
+
+        function toggleTag(btn) {
+            const tag = btn.getAttribute("data-tag");
+            if (activeTags.has(tag)) {
+                if (activeTags.size > 1) {
+                    activeTags.delete(tag);
+                    btn.classList.remove("active");
+                }
+            } else {
+                activeTags.add(tag);
+                btn.classList.add("active");
+            }
+            generatePlan();
+        }
+
+        function autoFitBudget() {
+            const budget = Number(document.getElementById("budget").value) || 2500000;
+            const days = Number(document.getElementById("days").value) || 2;
+            if (budget < 1500000) {
+                document.getElementById("hotel-mode").value = days > 1 ? "homestay" : "none";
+            } else if (budget <= 3200000) {
+                document.getElementById("hotel-mode").value = "homestay";
+            } else if (budget <= 5000000) {
+                document.getElementById("hotel-mode").value = "hotel3";
+            } else {
+                document.getElementById("hotel-mode").value = "resort";
+            }
+            generatePlan();
+        }
+
+        async function generatePlan() {
+            roadRoute = null;
+            lastDirectionsTarget = null;
+            closeDirections();
+            const destKey = document.getElementById("destination").value;
+            if (!destKey) {
+                document.getElementById("itinerary-container").innerHTML = '<div style="margin:14px 0;padding:24px 18px;border:1px dashed #a7f3d0;border-radius:16px;background:#f0fdf4;text-align:center;color:#065f46"><div style="font-size:32px;margin-bottom:8px">🧭</div><b>Chọn điểm đến để bắt đầu</b><p style="margin-top:8px;color:#475569;font-size:13px">Chọn tỉnh/thành phía trên để xem lịch trình du lịch gợi ý.</p></div>';
+                return;
+            }
+            const days = Number(document.getElementById("days").value) || 2;
+            const weather = document.getElementById("weather-mode").value;
+            const btn = document.getElementById("btn-generate");
+
+            let cityData = VIETNAM_POIS[destKey];
+
+            // Nếu chọn Tỉnh/Huyện khác -> Kiểm tra tên hoặc gọi AI sinh địa điểm có tọa độ thực
+            if (destKey === "custom") {
+                const customInput = document.getElementById("custom-city").value.trim();
+                if (!customInput) {
+                    alert("Vui lòng nhập tên Tỉnh/Huyện bạn muốn đi (VD: Phú Yên, Tà Xùa, Côn Đảo...)!");
+                    return;
+                }
+                // Kiểm tra xem có trùng tỉnh có sẵn không
+                const lower = customInput.toLowerCase();
+                for (const [k, v] of Object.entries(VIETNAM_POIS)) {
+                    if (v.aliases.some(a => lower.includes(a))) {
+                        cityData = v;
+                        break;
+                    }
+                }
+                if (!cityData) {
+                    btn.disabled = true;
+                    btn.textContent = "⏳ AI đang lập bản đồ...";
+                    try {
+                        cityData = await fetchCustomCityFromAI(customInput, days);
+                        currentCustomDestData = cityData;
+                    } catch (e) {
+                        alert("Không thể gọi AI lúc này, hệ thống chuyển về dữ liệu mẫu.");
+                        cityData = VIETNAM_POIS.quangbinh;
+                    } finally {
+                        btn.disabled = false;
+                        btn.textContent = "✨ Tối ưu Lộ trình";
+                    }
+                }
+            }
+
+            if (!cityData) cityData = VIETNAM_POIS.quangbinh;
+
+            // Lọc điểm theo sở thích & thời tiết
+            let filtered = cityData.pois.filter(p => p.tags.some(t => activeTags.has(t)));
+            if (filtered.length < days * 2) filtered = [...cityData.pois];
+
+            // Chấm điểm ưu tiên (Nếu trời mưa ưu tiên điểm Indoor)
+            filtered.sort((a, b) => {
+                let scoreA = (weather === "rainy" && a.indoor ? 50 : 0);
+                let scoreB = (weather === "rainy" && b.indoor ? 50 : 0);
+                return scoreB - scoreA;
+            });
+
+            const maxPois = Math.min(filtered.length, days * 4);
+            activeCityData = cityData;
+            const offset = filtered.length ? (planVariant * Math.max(1, Math.floor(maxPois/2))) % filtered.length : 0;
+            const rotated = filtered.slice(offset).concat(filtered.slice(0,offset));
+            const selectedPois = rotated.slice(0,maxPois);
+
+            // Phân cụm K-Means + Tối ưu đường đi 2-Opt cho từng ngày
+            const rawClusters = kMeansCluster(selectedPois, days);
+            currentPlan = rawClusters.map(cluster => assignTimeSlots(optimizeRoute2Opt(cluster)));
+
+            renderItinerary(cityData);
+            fitAllMarkers();
+            updateGoogleMapsIframe(cityData.name);
+        }
+
+        async function fetchCustomCityFromAI(cityName, days) {
+            const prompt = `Hãy đóng vai cơ sở dữ liệu GIS Du lịch Việt Nam. Tạo danh sách ${days * 4} địa điểm du lịch, quán ăn đặc sản và cafe nổi tiếng có thật tại "${cityName}".
+Trả về ĐÚNG ĐỊNH DẠNG JSON thuần túy (không bọc markdown) theo cấu trúc sau:
+{
+  "name": "${cityName}",
+  "center": [vĩ_độ_trung_tâm, kinh_độ_trung_tâm],
+  "gifts": "Đặc sản mua làm quà",
+  "clothes": "Gợi ý trang phục",
+  "pois": [
+    {
+      "id": 9001,
+      "name": "Tên địa điểm",
+      "category": "attraction | food | cafe",
+      "tags": ["nature", "food", "culture", "chill"],
+      "lat": 13.08,
+      "lon": 109.30,
+      "cost": 50000,
+      "duration": 75,
+      "indoor": false,
+      "desc": "Mô tả chi tiết hấp dẫn",
+      "tip": "Mẹo tham quan thực tế"
+    }
+  ]
+}`;
+            const raw = await callAIWithFreeFallback(prompt);
+            const jsonMatch = raw.match(/\{[\s\S]*\}/);
+            if (!jsonMatch) throw new Error("JSON không hợp lệ");
+            return JSON.parse(jsonMatch[0]);
+        }
+
+        // ============================================================================
+        // 6. HIỂN THỊ DANH SÁCH LỊCH TRÌNH & KÉO THẢ (DRAG & DROP)
+        // ============================================================================
+        function renderItinerary(cityDataOverride = null) {
+            const destKey = document.getElementById("destination").value;
+            const cityData = cityDataOverride || activeCityData || currentCustomDestData || VIETNAM_POIS[destKey] || VIETNAM_POIS.quangbinh;
+            const days = Number(document.getElementById("days").value) || 2;
+            const budget = Number(document.getElementById("budget").value) || 2500000;
+            const groupSize = Number(document.getElementById("group-size").value) || 1;
+            const hotelKey = document.getElementById("hotel-mode").value;
+            const weather = document.getElementById("weather-mode").value;
+
+            const hotel = HOTEL_COSTS[hotelKey];
+            const nights = Math.max(0, days - 1);
+            const fixedCost = hotel.costPerNight * nights;
+
+            let poiCost = 0;
+            let totalDist = 0;
+
+            const container = document.getElementById("itinerary-container");
+            let html = `
+                <div class="logistics-box"><div><b>${cityData.pois.length} điểm trong kho dữ liệu</b> · Giá, giờ và tọa độ tham khảo</div><div class="logistics-row"><button class="btn-secondary" onclick="planVariant=0;generatePlan()">Phương án 1</button><button class="btn-secondary" onclick="planVariant=1;generatePlan()">Phương án 2</button><button class="btn-secondary" onclick="planVariant=2;generatePlan()">Phương án 3</button><button class="btn-secondary" onclick="planVariant++;generatePlan()">Gợi ý khác</button></div></div>
+                <div class="logistics-box">
+                    <div class="logistics-row">
+                        <span>🏨 <b>Lưu trú (${nights} đêm):</b> ${hotel.name} (${formatMoney(hotel.costPerNight * nights)}/người)</span>
+                        <span>👥 <b>${groupSize} người:</b> <strong id="group-total-cost">Đang tính…</strong></span>
+                    </div>
+                    <div>🛵 <b>Đi lại tại ${cityData.name}:</b> Ước tính riêng theo phương tiện bạn chọn thực tế.</div>
+                    <div>🎁 <b>Quà gợi ý:</b> ${cityData.gifts || "Đặc sản địa phương"}</div>
+                </div>
+            `;
+
+            currentPlan.forEach((dayPois, dayIdx) => {
+                const color = DAY_COLORS[dayIdx % DAY_COLORS.length];
+                let dayDist = 0;
+                let dayMoney = 0;
+
+                for (let i = 0; i < dayPois.length; i++) {
+                    dayMoney += Number(dayPois[i].cost || 0);
+                    if (i > 0) {
+                        dayDist += haversineKm(dayPois[i - 1].lat, dayPois[i - 1].lon, dayPois[i].lat, dayPois[i].lon);
+                    }
+                }
+                poiCost += dayMoney;
+                totalDist += dayDist;
+
+                html += `
+                    <div class="day-card" ondragover="event.preventDefault()" ondrop="onDropToDay(event, ${dayIdx})">
+                        <div class="day-header">
+                            <div class="day-title">
+                                <span class="day-dot" style="background:${color}"></span>
+                                Ngày ${dayIdx + 1} - Cụm ${cityData.name} (${dayPois.length} điểm)
+                            </div>
+                            <div class="day-meta">🚗 ${dayDist.toFixed(1)} km • 💰 ${formatMoney(dayMoney)}</div>
+                        </div>
+                        <div class="day-body">
+                `;
+
+                dayPois.forEach((poi, poiIdx) => {
+                    const catBadge = poi.category === "food"
+                        ? `<span class="badge badge-food">🍜 Ẩm thực</span>`
+                        : poi.category === "cafe"
+                            ? `<span class="badge badge-cafe">☕ Cafe Chill</span>`
+                            : `<span class="badge badge-visit">📸 Tham quan</span>`;
+
+                    const envBadge = poi.indoor
+                        ? `<span class="badge badge-in">🏠 Trong nhà (Indoor)</span>`
+                        : `<span class="badge badge-out">🌤️ Ngoài trời</span>`;
+
+                    const rainWarning = (weather === "rainy" && !poi.indoor)
+                        ? `<div class="rain-alert">☔ <b>Lưu ý mưa:</b> Điểm ngoài trời, nên chuẩn bị áo mưa/ô hoặc ưu tiên đi buổi sáng.</div>`
+                        : "";
+
+                    html += `
+                        <div class="poi-card" draggable="true"
+                             ondragstart="onDragStart(event, ${dayIdx}, ${poiIdx})"
+                             ondragover="event.preventDefault()"
+                             ondrop="onDropOnPoi(event, ${dayIdx}, ${poiIdx})"
+                             onclick="focusMarker(${poi.lat}, ${poi.lon}, ${dayIdx}, ${poiIdx})">
+                            <div class="poi-num" style="background:${color}">${poiIdx + 1}</div>
+                            <div class="poi-info">
+                                <div class="poi-top">
+                                    <span class="poi-name">${poi.name}</span>
+                                    <div style="display:flex; align-items:center; gap:4px;">
+                                        <span class="poi-time">🕒 ${poi.timeStr || "08:00 - 09:30"}</span>
+                                        <button class="poi-directions-btn" title="Chỉ đường đến điểm này" onclick="event.stopPropagation(); showDirections(${dayIdx}, ${poiIdx})">🧭 Đi</button>
+                                        <button class="btn-remove-poi" title="Xóa điểm này" onclick="event.stopPropagation(); removePoi(${dayIdx}, ${poiIdx})">✕</button>
+                                    </div>
+                                </div>
+                                <div class="poi-badges">
+                                    ${catBadge}
+                                    ${envBadge}
+                                    <span style="color:#047857; font-weight:700;">💵 ${poi.cost > 0 ? formatMoney(poi.cost) : "Miễn phí"}</span>
+                                </div>
+                                <div class="poi-desc">${poi.desc}</div>
+                                ${poi.tip ? `<div class="poi-tip">💡 ${poi.tip}</div>` : ""}
+                                ${rainWarning}
+                                <div class="reorder" onclick="event.stopPropagation()"><button class="btn-secondary" onclick="movePoi(${dayIdx},${poiIdx},-1)" ${poiIdx===0?'disabled':''}>↑ Lên</button><button class="btn-secondary" onclick="movePoi(${dayIdx},${poiIdx},1)" ${poiIdx===dayPois.length-1?'disabled':''}>↓ Xuống</button></div>
+                                <div style="margin-top:8px" onclick="event.stopPropagation()" onmousedown="event.stopPropagation()"><select class="form-control" onchange="replacePoi(${dayIdx},${poiIdx},this.value)"><option value="">🔄 Đổi điểm đến (${alternativeOptions(dayIdx,poiIdx).length} lựa chọn)</option>${alternativeOptions(dayIdx,poiIdx).map(x=>`<option value="${escapeOption(x.id)}">${escapeOption(x.name)} · ${formatMoney(x.cost)} · ${haversineKm(poi.lat,poi.lon,x.lat,x.lon).toFixed(1)} km</option>`).join('')}</select></div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div></div>`;
+            });
+
+            container.innerHTML = html;
+
+            // Cập nhật thanh thống kê ngân sách
+            const totalAll = poiCost + fixedCost;
+            document.getElementById("stat-poi-cost").textContent = formatMoney(poiCost);
+            document.getElementById("stat-fixed-cost").textContent = formatMoney(fixedCost);
+            document.getElementById("stat-cost").textContent = formatMoney(totalAll);
+            document.getElementById("stat-dist").textContent = `${totalDist.toFixed(1)} km`;
+
+            const statusEl = document.getElementById("stat-status");
+            const diff = budget - totalAll;
+            if (diff >= 0) {
+                statusEl.style.color = "#059669";
+                statusEl.textContent = `Dư ${formatMoney(diff)}`;
+            } else {
+                statusEl.style.color = "#e11d48";
+                statusEl.textContent = `Vượt ${formatMoney(Math.abs(diff))}`;
+            }
+
+            const groupTotal=document.getElementById("group-total-cost"); if(groupTotal) groupTotal.textContent=formatMoney(totalAll*groupSize);
+            renderMap();
+        }
+
+        function showPage(page) {
+ document.body.dataset.page=page;
+ document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===page);b.setAttribute('aria-pressed',String(b.dataset.tab===page));});
+ requestAnimationFrame(()=>{if(page!=='itinerary') renderMap();});
+}
+async function generateAndOpen(){await generatePlan();if(document.getElementById('destination').value && currentPlan.flat().length) showPage('itinerary');}
+function movePoi(d,i,delta){const a=currentPlan[d],j=i+delta;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];currentPlan[d]=assignTimeSlots(a);renderItinerary();}
+function removePoi(dayIdx, poiIdx) {
+            currentPlan[dayIdx].splice(poiIdx, 1);
+            currentPlan[dayIdx] = assignTimeSlots(currentPlan[dayIdx]);
+            renderItinerary();
+        }
+
+        function onDragStart(e, dayIdx, poiIdx) {
+            dragSrcInfo = { dayIdx, poiIdx };
+            e.currentTarget.classList.add("dragging");
+        }
+
+        function onDropOnPoi(e, targetDayIdx, targetPoiIdx) {
+            e.stopPropagation();
+            if (!dragSrcInfo) return;
+            const item = currentPlan[dragSrcInfo.dayIdx].splice(dragSrcInfo.poiIdx, 1)[0];
+            currentPlan[targetDayIdx].splice(targetPoiIdx, 0, item);
+            currentPlan[dragSrcInfo.dayIdx] = assignTimeSlots(currentPlan[dragSrcInfo.dayIdx]);
+            if (dragSrcInfo.dayIdx !== targetDayIdx) {
+                currentPlan[targetDayIdx] = assignTimeSlots(currentPlan[targetDayIdx]);
+            }
+            dragSrcInfo = null;
+            renderItinerary();
+        }
+
+        function onDropToDay(e, targetDayIdx) {
+            if (!dragSrcInfo) return;
+            const item = currentPlan[dragSrcInfo.dayIdx].splice(dragSrcInfo.poiIdx, 1)[0];
+            currentPlan[targetDayIdx].push(item);
+            currentPlan[dragSrcInfo.dayIdx] = assignTimeSlots(currentPlan[dragSrcInfo.dayIdx]);
+            currentPlan[targetDayIdx] = assignTimeSlots(currentPlan[targetDayIdx]);
+            dragSrcInfo = null;
+            renderItinerary();
+        }
+
+        // ============================================================================
+        // 7. ENGINE BẢN ĐỒ TƯƠNG TÁC (OSM TILE + CANVAS POLYLINE + MARKER)
+        // ============================================================================
+        function lon2tileX(lon, z) {
+            return ((lon + 180) / 360) * Math.pow(2, z);
+        }
+        function lat2tileY(lat, z) {
+            // Web Mercator khong ho tro vi do vuot qua ±85.0511°
+            const safeLat = Math.max(-85.05112878, Math.min(85.05112878, Number(lat) || 0));
+            const rad = safeLat * Math.PI / 180;
+            return (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * Math.pow(2, z);
+        }
+
+        function latLonToPixel(lat, lon, vpWidth, vpHeight) {
+            const centerX = lon2tileX(mapState.lon, mapState.zoom) * 256;
+            const centerY = lat2tileY(mapState.lat, mapState.zoom) * 256;
+            const ptX = lon2tileX(lon, mapState.zoom) * 256;
+            const ptY = lat2tileY(lat, mapState.zoom) * 256;
+            return {
+                x: vpWidth / 2 + (ptX - centerX),
+                y: vpHeight / 2 + (ptY - centerY)
+            };
+        }
+
+        function renderMap() {
+            if (!document.getElementById("map-viewport").clientWidth) return;
+            const viewport = document.getElementById("map-viewport");
+            if (!viewport || viewport.classList.contains("hidden")) return;
+            const w = viewport.clientWidth || 600;
+            const h = viewport.clientHeight || 500;
+            const z = mapState.zoom;
+
+            // 1. Vẽ lớp bản đồ nền Esri World Street Map (không dùng CARTO API key)
+            const tileLayer = document.getElementById("tile-layer");
+            tileLayer.style.background = "#e2e8f0";
+            const centerTileX = lon2tileX(mapState.lon, z);
+            const centerTileY = lat2tileY(mapState.lat, z);
+            const startTileX = Math.floor(centerTileX - (w / 2) / 256) - 1;
+            const endTileX = Math.floor(centerTileX + (w / 2) / 256) + 1;
+            const startTileY = Math.floor(centerTileY - (h / 2) / 256) - 1;
+            const endTileY = Math.floor(centerTileY + (h / 2) / 256) + 1;
+            const maxTile = Math.pow(2, z);
+
+            let tileHtml = "";
+            for (let tx = startTileX; tx <= endTileX; tx++) {
+                for (let ty = startTileY; ty <= endTileY; ty++) {
+                    if (ty < 0 || ty >= maxTile) continue;
+                    const wrappedX = ((tx % maxTile) + maxTile) % maxTile;
+                    const left = w / 2 + (tx - centerTileX) * 256;
+                    const top = h / 2 + (ty - centerTileY) * 256;
+                    tileHtml += `<img
+                        src="https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/${z}/${ty}/${wrappedX}"
+                        alt=""
+                        loading="lazy"
+                        referrerpolicy="strict-origin-when-cross-origin"
+                        onerror="this.style.visibility='hidden'"
+                        style="position:absolute; left:${left}px; top:${top}px; width:256px; height:256px; pointer-events:none; filter:contrast(1.02);" />`;
+                }
+            }
+            tileLayer.innerHTML = tileHtml;
+
+            // 2. Vẽ đường nối lộ trình trên Canvas
+            const canvas = document.getElementById("route-canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, w, h);
+
+            // Tuyến đường thực tế trả về từ OSRM (tọa độ theo đường bộ)
+            if (roadRoute?.geometry?.coordinates?.length > 1) {
+                const routePts = roadRoute.geometry.coordinates.map(([lon, lat]) => latLonToPixel(lat, lon, w, h));
+                ctx.beginPath();
+                ctx.moveTo(routePts[0].x, routePts[0].y);
+                routePts.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+                ctx.strokeStyle = "#2563eb";
+                ctx.lineWidth = 6;
+                ctx.lineCap = "round";
+                ctx.lineJoin = "round";
+                ctx.setLineDash([]);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(routePts[0].x, routePts[0].y);
+                routePts.slice(1).forEach(pt => ctx.lineTo(pt.x, pt.y));
+                ctx.strokeStyle = "rgba(255,255,255,.85)";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
+
+            // 3. Vẽ các điểm Marker
+            const markerLayer = document.getElementById("marker-layer");
+            let markerHtml = "";
+
+            currentPlan.forEach((dayPois, dayIdx) => {
+                const color = DAY_COLORS[dayIdx % DAY_COLORS.length];
+                const pts = dayPois.map(p => latLonToPixel(p.lat, p.lon, w, h));
+
+                if (pts.length > 1) {
+                    ctx.beginPath();
+                    ctx.moveTo(pts[0].x, pts[0].y);
+                    for (let i = 1; i < pts.length; i++) {
+                        ctx.lineTo(pts[i].x, pts[i].y);
+                    }
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 4;
+                    ctx.setLineDash([8, 5]);
+                    ctx.stroke();
+                }
+
+                dayPois.forEach((poi, poiIdx) => {
+                    const pt = pts[poiIdx];
+                    markerHtml += `
+                        <div class="map-marker" style="left:${pt.x}px; top:${pt.y}px; background:${color};"
+                             onclick="event.stopPropagation(); showPopup(${dayIdx}, ${poiIdx}, ${pt.x}, ${pt.y})">
+                            ${poiIdx + 1}
+                        </div>
+                    `;
+                });
+            });
+
+            if (mapState.userLocation) {
+                const userPt = latLonToPixel(mapState.userLocation.lat, mapState.userLocation.lon, w, h);
+                markerHtml += `<div class="user-location-marker" title="Vị trí hiện tại của bạn" style="left:${userPt.x}px; top:${userPt.y}px;"></div>`;
+            }
+            markerLayer.innerHTML = markerHtml;
+        }
+
+        // Chỉ lấy vị trí sau khi người dùng chủ động bấm nút và đồng ý quyền GPS.
+        // Tọa độ chỉ được giữ trong bộ nhớ của trang hiện tại, không gửi lên máy chủ.
+        function locateMe() {
+            const btn = document.getElementById("locate-me-btn");
+            const status = document.getElementById("location-status");
+            if (!navigator.geolocation) {
+                status.style.display = "block";
+                status.textContent = "Trình duyệt này không hỗ trợ định vị GPS.";
+                return;
+            }
+            btn.disabled = true;
+            btn.textContent = "⌛ Đang định vị...";
+            status.style.display = "block";
+            status.textContent = "Đang chờ quyền truy cập vị trí từ trình duyệt...";
+            navigator.geolocation.getCurrentPosition(position => {
+                const lat = position.coords.latitude;
+                const lon = position.coords.longitude;
+                mapState.userLocation = { lat, lon, accuracy: position.coords.accuracy };
+                mapState.lat = lat;
+                mapState.lon = lon;
+                mapState.zoom = 15;
+                closePopup();
+                renderMap();
+
+                const selectedKey = document.getElementById("destination")?.value;
+                const city = VIETNAM_POIS[selectedKey];
+                let nearestText = "";
+                if (city?.pois?.length) {
+                    const nearest = city.pois.map(poi => ({
+                        poi,
+                        km: haversineDistance(lat, lon, poi.lat, poi.lon)
+                    })).sort((a, b) => a.km - b.km)[0];
+                    if (nearest) nearestText = ` Điểm trong khu vực đang chọn gần nhất: ${nearest.poi.name} (${nearest.km.toFixed(1)} km).`;
+                }
+                status.textContent = `📍 Đã xác định vị trí (sai số khoảng ${Math.round(position.coords.accuracy)} m).${nearestText}`;
+                btn.textContent = "📍 Cập nhật vị trí";
+                btn.disabled = false;
+            }, error => {
+                const messages = {
+                    1: "Bạn chưa cấp quyền định vị. Hãy cho phép Location trong cài đặt trình duyệt rồi thử lại.",
+                    2: "Không xác định được vị trí. Hãy kiểm tra GPS hoặc kết nối mạng.",
+                    3: "Yêu cầu định vị hết thời gian. Vui lòng thử lại."
+                };
+                status.textContent = messages[error.code] || "Không thể lấy vị trí hiện tại.";
+                btn.textContent = "📍 Thử định vị lại";
+                btn.disabled = false;
+            }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+        }
+
+        function haversineDistance(lat1, lon1, lat2, lon2) {
+            const rad = value => value * Math.PI / 180;
+            const dLat = rad(lat2 - lat1);
+            const dLon = rad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon / 2) ** 2;
+            return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        }
+
+        function showPopup(dayIdx, poiIdx, x, y) {
+            const poi = currentPlan[dayIdx]?.[poiIdx];
+            if (!poi) return;
+            const popupLayer = document.getElementById("popup-layer");
+            popupLayer.innerHTML = `
+                <div class="map-popup" style="left:${x}px; top:${y}px;">
+                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:6px;">
+                        <strong style="color:#0f172a; font-size:13px;">Ngày ${dayIdx + 1}.${poiIdx + 1}: ${poi.name}</strong>
+                        <span style="cursor:pointer; color:#64748b; font-weight:bold;" onclick="closePopup()">✕</span>
+                    </div>
+                    <div style="font-size:11px; color:#059669; font-weight:700; margin:4px 0;">
+                        🕒 ${poi.timeStr} • 💵 ${poi.cost > 0 ? formatMoney(poi.cost) : "Miễn phí"}
+                    </div>
+                    <div style="color:#334155; line-height:1.35;">${poi.desc}</div>
+                    <button class="poi-directions-btn" style="margin-top:8px" onclick="showDirections(${dayIdx}, ${poiIdx})">🧭 Chỉ đường đến đây</button>
+                </div>
+            `;
+        }
+
+        function closePopup() {
+            document.getElementById("popup-layer").innerHTML = "";
+        }
+
+        function focusMarker(lat, lon, dayIdx, poiIdx) {
+            showPage("map");
+            mapState.lat = lat;
+            mapState.lon = lon;
+            if (mapState.zoom < 13) mapState.zoom = 13;
+            renderMap();
+            const vp = document.getElementById("map-viewport");
+            const pt = latLonToPixel(lat, lon, vp.clientWidth, vp.clientHeight);
+            showPopup(dayIdx, poiIdx, pt.x, pt.y);
+        }
+
+        function fitAllMarkers() {
+            closePopup();
+            const allPois = currentPlan.flat();
+            if (allPois.length === 0) return;
+            let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+            allPois.forEach(p => {
+                if (p.lat < minLat) minLat = p.lat;
+                if (p.lat > maxLat) maxLat = p.lat;
+                if (p.lon < minLon) minLon = p.lon;
+                if (p.lon > maxLon) maxLon = p.lon;
+            });
+            mapState.lat = (minLat + maxLat) / 2;
+            mapState.lon = (minLon + maxLon) / 2;
+            const span = Math.max(maxLat - minLat, maxLon - minLon);
+            if (span > 0.45) mapState.zoom = 10;
+            else if (span > 0.2) mapState.zoom = 11;
+            else if (span > 0.08) mapState.zoom = 12;
+            else mapState.zoom = 13;
+            renderMap();
+        }
+
+        function zoomMap(delta) {
+            mapState.zoom = Math.max(6, Math.min(17, mapState.zoom + delta));
+            closePopup();
+            renderMap();
+        }
+
+        function closeDirections() { document.getElementById("directions-panel")?.classList.remove("show"); }
+
+        function clearRoadRoute() {
+            roadRoute = null;
+            lastDirectionsTarget = null;
+            closeDirections();
+            renderMap();
+        }
+
+        function getDirectionsOrigin(dayIdx, poiIdx) {
+            if (mapState.userLocation) return { lat: mapState.userLocation.lat, lon: mapState.userLocation.lon, label: "Vị trí GPS của bạn" };
+            const day = currentPlan[dayIdx] || [];
+            if (poiIdx > 0 && day[poiIdx - 1]) {
+                const prev = day[poiIdx - 1];
+                return { lat: prev.lat, lon: prev.lon, label: `Điểm trước: ${prev.name}` };
+            }
+            for (let d = dayIdx - 1; d >= 0; d--) {
+                const prev = currentPlan[d]?.[currentPlan[d].length - 1];
+                if (prev) return { lat: prev.lat, lon: prev.lon, label: `Điểm cuối ngày ${d + 1}: ${prev.name}` };
+            }
+            const selected = VIETNAM_POIS[document.getElementById("destination")?.value] || currentCustomDestData;
+            const center = selected?.center;
+            if (center) return { lat: center[0], lon: center[1], label: `Trung tâm ${selected.name}` };
+            return null;
+        }
+
+        function maneuverText(step) {
+            const m = step.maneuver || {};
+            const type = m.type || "continue";
+            const mod = m.modifier || "";
+            const words = {
+                depart: "Bắt đầu đi", arrive: "Đến nơi", turn: "Rẽ", merge: "Nhập vào đường", fork: "Tại ngã nhánh", ramp: "Đi theo đường dẫn",
+                roundabout: "Vào vòng xuyến", rotary: "Vào vòng xuyến", continue: "Đi tiếp",
+                "end of road": "Cuối đường"
+            };
+            let label = words[type] || "Tiếp tục";
+            if (type === "turn" || type === "fork" || type === "ramp" || type === "roundabout" || type === "rotary") {
+                if (mod) label += ` ${({ left: "trái", right: "phải", straight: "thẳng", slight_left: "chếch trái", slight_right: "chếch phải", sharp_left: "gấp trái", sharp_right: "gấp phải", uturn: "quay đầu" })[mod] || mod}`;
+            }
+            if (m.exit) label += `, lối ra ${m.exit}`;
+            return label;
+        }
+
+        async function showDirections(dayIdx, poiIdx) {
+            const target = currentPlan[dayIdx]?.[poiIdx];
+            if (!target) return;
+            const origin = getDirectionsOrigin(dayIdx, poiIdx);
+            if (!origin) {
+                alert("Không xác định được điểm xuất phát. Hãy bật GPS hoặc chọn một điểm trước trong lịch trình.");
+                return;
+            }
+            showPage("map");
+            lastDirectionsTarget = { dayIdx, poiIdx, origin, target };
+            const panel = document.getElementById("directions-panel");
+            const summary = document.getElementById("directions-summary");
+            const stepsEl = document.getElementById("directions-steps");
+            panel.classList.add("show");
+            document.getElementById("directions-title").textContent = `🧭 Đến ${target.name}`;
+            summary.textContent = `Đang tìm đường từ ${origin.label}…`;
+            stepsEl.innerHTML = "";
+            roadRoute = null;
+            renderMap();
+            try {
+                const coords = `${origin.lon},${origin.lat};${target.lon},${target.lat}`;
+                const url = `https://router.project-osrm.org/route/v1/driving/${coords}?overview=full&geometries=geojson&steps=true&language=vi`;
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`Máy chủ tìm đường phản hồi ${response.status}`);
+                const data = await response.json();
+                if (data.code !== "Ok" || !data.routes?.length) throw new Error("Không tìm thấy tuyến đường phù hợp.");
+                roadRoute = data.routes[0];
+                const km = roadRoute.distance / 1000;
+                const mins = roadRoute.duration / 60;
+                summary.innerHTML = `<b>${km.toFixed(1)} km</b> • khoảng <b>${Math.round(mins)} phút</b><br><span style="color:#64748b">${origin.label} → ${target.name} · Đường bộ (ô tô)</span>`;
+                const steps = roadRoute.legs?.[0]?.steps || [];
+                stepsEl.innerHTML = steps.map(step => {
+                    const distance = step.distance >= 1000 ? `${(step.distance / 1000).toFixed(1)} km` : `${Math.round(step.distance)} m`;
+                    const street = step.name ? ` · ${step.name}` : "";
+                    return `<div class="direction-step"><b>${distance}</b><span>${maneuverText(step)}${street}</span></div>`;
+                }).join("") || `<div class="direction-step">Tuyến đường đã được tính, xem đường màu xanh trên bản đồ.</div>`;
+                const coordsList = roadRoute.geometry.coordinates;
+                const lons = coordsList.map(c => c[0]), lats = coordsList.map(c => c[1]);
+                mapState.lon = (Math.min(...lons) + Math.max(...lons)) / 2;
+                mapState.lat = (Math.min(...lats) + Math.max(...lats)) / 2;
+                const span = Math.max(Math.max(...lats) - Math.min(...lats), Math.max(...lons) - Math.min(...lons));
+                mapState.zoom = span > .3 ? 10 : span > .15 ? 11 : span > .06 ? 12 : span > .025 ? 13 : 14;
+                renderMap();
+            } catch (error) {
+                summary.textContent = `Không lấy được chỉ dẫn đường bộ: ${error.message}. Bạn có thể mở Google Maps để dẫn đường.`;
+                stepsEl.innerHTML = "";
+            }
+        }
+
+        function openGoogleDirections() {
+            if (!lastDirectionsTarget) return;
+            const { origin, target } = lastDirectionsTarget;
+            const url = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(`${origin.lat},${origin.lon}`)}&destination=${encodeURIComponent(`${target.lat},${target.lon}`)}&travelmode=driving`;
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        function switchMapMode(mode) {
+            const vp = document.getElementById("map-viewport");
+            const gmap = document.getElementById("gmap-iframe");
+            const btnRoute = document.getElementById("mode-route-btn");
+            const btnGmap = document.getElementById("mode-gmap-btn");
+
+            if (mode === "gmap") {
+                if (lastDirectionsTarget) updateGoogleMapsIframe(lastDirectionsTarget.target.name);
+                vp.classList.add("hidden");
+                gmap.classList.remove("hidden");
+                btnRoute.classList.remove("active");
+                btnGmap.classList.add("active");
+            } else {
+                gmap.classList.add("hidden");
+                vp.classList.remove("hidden");
+                btnGmap.classList.remove("active");
+                btnRoute.classList.add("active");
+                renderMap();
+            }
+        }
+
+        function updateGoogleMapsIframe(placeName) {
+            const iframe = document.getElementById("gmap-iframe");
+            if (lastDirectionsTarget) {
+                const { origin, target } = lastDirectionsTarget;
+                iframe.src = `https://www.google.com/maps?output=embed&saddr=${encodeURIComponent(`${origin.lat},${origin.lon}`)}&daddr=${encodeURIComponent(`${target.lat},${target.lon}`)}`;
+            } else if (mapState.userLocation) {
+                const { lat, lon } = mapState.userLocation;
+                iframe.src = `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+            } else {
+                const q = encodeURIComponent(`Du lịch ${placeName}, Việt Nam`);
+                iframe.src = `https://maps.google.com/maps?q=${q}&t=&z=12&ie=UTF8&iwloc=&output=embed`;
+            }
+        }
+
+        // Kéo bản đồ bằng chuột
+        function initMapInteraction() {
+            const vp = document.getElementById("map-viewport");
+            vp.addEventListener("pointerdown", e => {
+                if (e.target.closest(".map-marker") || e.target.closest(".map-popup")) return;
+                mapState.dragging = true;
+                mapState.startX = e.clientX;
+                mapState.startY = e.clientY;
+                closePopup();
+            });
+            window.addEventListener("pointermove", e => {
+                if (!mapState.dragging) return;
+                const dx = e.clientX - mapState.startX;
+                const dy = e.clientY - mapState.startY;
+                mapState.startX = e.clientX;
+                mapState.startY = e.clientY;
+                const scale = 360 / (256 * Math.pow(2, mapState.zoom));
+                mapState.lon -= dx * scale;
+                mapState.lat += dy * scale * Math.cos(mapState.lat * Math.PI / 180);
+                renderMap();
+            });
+            window.addEventListener("pointerup", () => { mapState.dragging = false; });
+            window.addEventListener("pointercancel", () => { mapState.dragging = false; });
+            vp.addEventListener("wheel", e => {
+                e.preventDefault();
+                zoomMap(e.deltaY < 0 ? 1 : -1);
+            }, { passive: false });
+            window.addEventListener("resize", () => renderMap());
+        }
+
+        // ============================================================================
+        // 8. KHUNG CHAT ĐA AI (MULTI-AI ASSISTANT) & TRẢ LỜI BẢN ĐỊA OFFLINE
+        // ============================================================================
+        function toggleChatBody() {
+            const body = document.getElementById("ai-chat-body");
+            const chips = document.getElementById("ai-quick-chips");
+            const input = document.getElementById("ai-chat-input-box");
+            const icon = document.getElementById("chat-toggle-icon");
+            const isHidden = body.classList.toggle("hidden");
+            chips.classList.toggle("hidden", isHidden);
+            input.classList.toggle("hidden", isHidden);
+            icon.textContent = isHidden ? "▲" : "▼";
+        }
+
+        function askQuick(question) {
+            document.getElementById("chat-input").value = question;
+            sendChatMessage();
+        }
+
+        function appendChatMessage(role, htmlText, badgeLabel = "") {
+            const body = document.getElementById("ai-chat-body");
+            const div = document.createElement("div");
+            div.className = `chat-msg ${role === "user" ? "chat-user" : "chat-bot"}`;
+            const badgeHtml = badgeLabel ? `<span class="chat-badge">${badgeLabel}</span><br>` : "";
+            div.innerHTML = badgeHtml + htmlText.replace(/\n/g, "<br>");
+            body.appendChild(div);
+            body.scrollTop = body.scrollHeight;
+            return div;
+        }
+
+        function buildLocalExpertAnswer(question, cityData, days, budget) {
+            const foods = cityData.pois.filter(p => p.category === "food").map(p => `${p.name} (~${formatMoney(p.cost)})`).join(", ");
+            const visits = cityData.pois.filter(p => p.category === "attraction").map(p => p.name).join(", ");
+            return `<b>📍 Gợi ý Offline tại ${cityData.name} (${days} ngày - Ngân sách ${formatMoney(budget)}):</b>\n` +
+                   `• <b>Món ngon phải thử:</b> ${foods || "Đặc sản địa phương theo mùa"}.\n` +
+                   `• <b>Điểm tham quan nổi bật:</b> ${visits}.\n` +
+                   `• <b>Đặc sản mua làm quà:</b> ${cityData.gifts || "Đặc sản đóng gói tại chợ trung tâm"}.\n` +
+                   `• <b>Trang phục & Lưu ý:</b> ${cityData.clothes || "Giày thể thao êm chân, hỏi giá trước khi mua sắm."}`;
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById("chat-input");
+            const text = input.value.trim();
+            if (!text) return;
+            input.value = "";
+
+            appendChatMessage("user", text);
+
+            const destKey = document.getElementById("destination").value;
+            const cityData = currentCustomDestData || VIETNAM_POIS[destKey] || VIETNAM_POIS.quangbinh;
+            const days = document.getElementById("days").value;
+            const budget = document.getElementById("budget").value;
+            const provider = document.getElementById("active-ai-provider").value;
+
+            const providerLabels = {
+                free_gpt: "🤖 AI 1",
+                free_deepseek: "🐋 AI 2",
+                free_llama: "🦙 Llama 3.3 70B (Free)",
+                groq: "⚡ AI 3",
+                deepseek: "🐋 AI 2",
+                gemini: "✨ AI bổ sung",
+                openrouter: "🌐 OpenRouter AI",
+                openai: "🧠 OpenAI GPT-4o",
+                offline: "📚 Offline"
+            };
+
+            const loadingDiv = appendChatMessage("bot", "⏳ Đang phân tích dữ liệu lịch trình và phản hồi...", providerLabels[provider]);
+
+            if (provider === "offline") {
+                loadingDiv.innerHTML = `<span class="chat-badge">${providerLabels.offline}</span><br>` +
+                    buildLocalExpertAnswer(text, cityData, days, budget).replace(/\n/g, "<br>");
+                return;
+            }
+
+            const contextPrompt = `Khách đang lập kế hoạch đi ${cityData.name} trong ${days} ngày với ngân sách ${formatMoney(budget)}/người.
+Các điểm hiện có trong lịch trình: ${currentPlan.flat().map(p => p.name).join(", ")}.
+Câu hỏi của khách: "${text}". Hãy tư vấn cụ thể, thực tế và ngắn gọn.`;
+
+            try {
+                const reply = await callAIWithFreeFallback(contextPrompt, provider);
+                const formatted = reply
+                    .replace(/\*\*(.*?)\*\*/g, "<b>$1</b>")
+                    .replace(/\n/g, "<br>");
+                loadingDiv.innerHTML = `<span class="chat-badge">${providerLabels[provider]}</span><br>${formatted}`;
+            } catch (err) {
+                const fallback = buildLocalExpertAnswer(text, cityData, days, budget);
+                loadingDiv.innerHTML = `<span class="chat-badge">📚 Tự động chuyển sang Offline (${err.message})</span><br>${fallback.replace(/\n/g, "<br>")}`;
+            }
+        }
+
+        // Khởi chạy ứng dụng khi tải trang
+        window.addEventListener("DOMContentLoaded", () => {
+            loadSavedKeys();
+            initMapInteraction();
+            renderMap();
+            generatePlan();
+        });
+    </script>
+</body>
+</html>
